@@ -1,0 +1,307 @@
+@import "@fontsource/space-grotesk/500.css";
+@import "@fontsource/space-grotesk/600.css";
+@import "@fontsource/space-grotesk/700.css";
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/inter/700.css";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/500.css";
+@import "@fontsource/jetbrains-mono/600.css";
+@import "@fontsource/jetbrains-mono/700.css";
+@import "tailwindcss";
+
+/*
+  Design system v2 — deep navy ink + warm amber, dark designed first.
+  Every colour is a semantic token defined once per theme; components
+  only use token classes (bg-surface, text-muted, text-accent-text...),
+  so flipping data-theme repaints the public site AND the admin.
+  Fixed navy surfaces (header, contact panel, footer) keep the navy
+  identity in both themes via the .on-navy scope below.
+  Contrast: body text, muted text and accent text are AA (>= 4.5:1)
+  on their backgrounds in both themes.
+*/
+:root,
+:root[data-theme="dark"] {
+  --bg: #0a1628;
+  --bg-deep: #060f1d;
+  --surface: #0f1f38;
+  --surface-2: #16294a;
+  --text: #eef2f8;
+  --muted: #a9bcd4;
+  --faint: #8498b5;
+  --border: #22365a;
+  --border-strong: #31497a;
+  --accent: #e8a33d;
+  --accent-strong: #f2b45c;
+  --accent-text: #f0b25c;
+  --accent-ink: #1c1305;
+  /* Identity surfaces (header/contact/footer/admin sidebar).
+     Accent presets below repaint these together with --accent. */
+  --identity: #0a1628;
+  --identity-surface: #0f1f38;
+  --identity-surface-2: #16294a;
+  --identity-border: #22365a;
+  --identity-border-strong: #31497a;
+  --accent-text-on-identity: #f0b25c;
+  --shadow: 0 24px 48px -24px rgb(0 0 0 / 0.55);
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --bg: #f7f9fc;
+  --bg-deep: #0a1628;
+  --surface: #ffffff;
+  --surface-2: #edf1f7;
+  --text: #0c1b30;
+  --muted: #42536b;
+  --faint: #5d6f88;
+  --border: #d9e1ec;
+  --border-strong: #b9c7da;
+  --accent: #e8a33d;
+  --accent-strong: #d98f22;
+  --accent-text: #8f5207;
+  --accent-ink: #1c1305;
+  --shadow: 0 24px 48px -28px rgb(10 22 40 / 0.28);
+  color-scheme: light;
+}
+
+/* Fixed navy identity surfaces in both themes (header, contact, footer).
+   Redefining the tokens inside the scope flips every child component. */
+.on-navy {
+  --bg: var(--identity);
+  --surface: var(--identity-surface);
+  --surface-2: var(--identity-surface-2);
+  --text: #eef2f8;
+  --muted: #a9bcd4;
+  --faint: #8498b5;
+  --border: var(--identity-border);
+  --border-strong: var(--identity-border-strong);
+  --accent-text: var(--accent-text-on-identity);
+  background-color: var(--identity);
+  color: var(--text);
+  color-scheme: dark;
+}
+
+
+/*
+  Accent presets (v13) — chosen in Admin → Profile, stored in the
+  database, applied as data-accent on <html> before first paint.
+  Each preset repaints the accent family, the identity surfaces and
+  the dark background tint. All accent-text / accent-ink pairings
+  are AA (>= 4.5:1) on their backgrounds in dark and light.
+  Default navy-amber is the :root palette above.
+*/
+:root[data-accent="green-emerald"] {
+  --accent: #10b981; --accent-ink: #022c22;
+  --identity: #052e22; --identity-surface: #0a3d2c; --identity-surface-2: #0f4d38;
+  --identity-border: #14532d; --identity-border-strong: #1d6a45;
+  --accent-text-on-identity: #34d399;
+}
+:root[data-accent="green-emerald"]:not([data-theme="light"]) {
+  --bg: #071a14; --bg-deep: #04120d; --surface: #0b2a20; --surface-2: #10382b;
+  --border: #17452f; --border-strong: #1f5c3e;
+  --accent-strong: #34d399; --accent-text: #34d399;
+}
+:root[data-accent="green-emerald"][data-theme="light"] {
+  --bg-deep: #052e22; --accent-strong: #10b981; --accent-text: #047857;
+}
+
+:root[data-accent="teal-cyan"] {
+  --accent: #22d3ee; --accent-ink: #032830;
+  --identity: #042830; --identity-surface: #083642; --identity-surface-2: #0b4554;
+  --identity-border: #0e4a5c; --identity-border-strong: #14657c;
+  --accent-text-on-identity: #67e8f9;
+}
+:root[data-accent="teal-cyan"]:not([data-theme="light"]) {
+  --bg: #06181d; --bg-deep: #030f13; --surface: #0a2931; --surface-2: #0e3540;
+  --border: #14424f; --border-strong: #1b5769;
+  --accent-strong: #67e8f9; --accent-text: #67e8f9;
+}
+:root[data-accent="teal-cyan"][data-theme="light"] {
+  --bg-deep: #042830; --accent-strong: #22d3ee; --accent-text: #0e7490;
+}
+
+:root[data-accent="violet"] {
+  --accent: #a78bfa; --accent-ink: #1e1040;
+  --identity: #1d1138; --identity-surface: #28194a; --identity-surface-2: #34225e;
+  --identity-border: #3d2a6e; --identity-border-strong: #513a8f;
+  --accent-text-on-identity: #c4b5fd;
+}
+:root[data-accent="violet"]:not([data-theme="light"]) {
+  --bg: #130d24; --bg-deep: #0b0716; --surface: #211743; --surface-2: #2b1f57;
+  --border: #372a63; --border-strong: #4a3a82;
+  --accent-strong: #c4b5fd; --accent-text: #c4b5fd;
+}
+:root[data-accent="violet"][data-theme="light"] {
+  --bg-deep: #1d1138; --accent-strong: #a78bfa; --accent-text: #6d28d9;
+}
+
+:root[data-accent="burgundy-rose"] {
+  --accent: #fb7185; --accent-ink: #2b0a14;
+  --identity: #2d0f1c; --identity-surface: #3d1626; --identity-surface-2: #4d1d31;
+  --identity-border: #5c2740; --identity-border-strong: #783550;
+  --accent-text-on-identity: #fda4af;
+}
+:root[data-accent="burgundy-rose"]:not([data-theme="light"]) {
+  --bg: #1d0a12; --bg-deep: #12060b; --surface: #331423; --surface-2: #421b2f;
+  --border: #55253c; --border-strong: #6e3250;
+  --accent-strong: #fda4af; --accent-text: #fda4af;
+}
+:root[data-accent="burgundy-rose"][data-theme="light"] {
+  --bg-deep: #2d0f1c; --accent-strong: #fb7185; --accent-text: #be123c;
+}
+
+/* Map tokens to Tailwind names (bg-bg, text-muted, font-display...). */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-deep: var(--bg-deep);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-text: var(--accent-text);
+  --color-accent-ink: var(--accent-ink);
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Space Grotesk", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Consolas, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+}
+
+#root {
+  min-width: 0;
+  max-width: 100%;
+}
+
+img, svg, video {
+  max-width: 100%;
+}
+
+body {
+  overflow-x: clip;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* Visible keyboard focus on every interactive element. */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Anchor sections must not hide under the fixed header. */
+section[id] {
+  scroll-margin-top: 76px;
+}
+
+/* Home goes to the very top, under the fixed header overlay. */
+#home {
+  scroll-margin-top: 0;
+}
+
+/* Keep the floating WhatsApp button clear of the footer text. */
+footer {
+  padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px));
+}
+
+input, textarea, select {
+  color-scheme: inherit;
+}
+
+/* Subtle blueprint grid behind the hero (CSS lines only, no images). */
+.hero-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--border) 42%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--border) 42%, transparent) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: linear-gradient(to bottom, black 55%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, black 55%, transparent 100%);
+}
+
+/* Availability dot: gentle pulse, off for reduced motion. */
+.availability-dot {
+  position: relative;
+}
+.availability-dot::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 9999px;
+  border: 1px solid #34d399;
+  opacity: 0.55;
+  animation: availability-ping 2.2s ease-out infinite;
+}
+@keyframes availability-ping {
+  0% { transform: scale(0.6); opacity: 0.7; }
+  70%, 100% { transform: scale(1.25); opacity: 0; }
+}
+
+/* Reveal on scroll. Content is visible by default (SSR / no JS);
+   the hidden state is only armed from JS when motion is allowed. */
+.reveal {
+  transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal[data-state="hidden"] {
+  opacity: 0;
+  transform: translateY(22px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal {
+    transition: none;
+  }
+  .reveal[data-state="hidden"] {
+    opacity: 1;
+    transform: none;
+  }
+  .availability-dot::after {
+    animation: none;
+  }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Certificate carousel: swipeable row without a visible scrollbar. */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-accent="navy-amber">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Adnane Mouloudi — Junior Full Stack Developer</title>
+    <meta
+      name="description"
+      content="Portfolio of Adnane Mouloudi, a junior full stack developer in Tinghir, Morocco. Three live projects: Sayara, Vera and INJAZ. Studied stack: React, Node.js, Express, Laravel, MySQL and MongoDB."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Adnane Mouloudi — Junior Full Stack Developer" />
+    <meta
+      property="og:description"
+      content="Junior full stack developer in Tinghir, Morocco. Three live projects with demos and code: Sayara, Vera and INJAZ."
+    />
+    <meta property="og:image" content="/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0a1628" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <script>
+      // Apply the saved theme and language before the page paints,
+      // so there is no flash of the wrong theme. Dark is the default.
+      try {
+        var theme = localStorage.getItem('adnane-theme');
+        if (theme === 'light' || theme === 'dark') {
+          document.documentElement.dataset.theme = theme;
+        }
+        var accent = localStorage.getItem('adnane-accent');
+        if (['navy-amber','green-emerald','teal-cyan','violet','burgundy-rose'].indexOf(accent) >= 0) {
+          document.documentElement.dataset.accent = accent;
+        }
+        var lang = localStorage.getItem('adnane-lang');
+        if (lang === 'en' || lang === 'fr' || lang === 'de') {
+          document.documentElement.lang = lang;
+        }
+      } catch (e) {
+        // localStorage can be unavailable; the defaults above still work.
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

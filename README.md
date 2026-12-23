@@ -27,7 +27,8 @@ Public site
 - Project case studies: problem, what I built, main challenge, limits
 - Certifications gallery with the real certificate images and a lightbox
 - Downloadable CV (English/French; German visitors get the English one)
-- Contact form stored in the database, optional WhatsApp button
+- Contact form stored in the database, with an email notification
+  copy (Resend) when configured; optional WhatsApp button
 - If the API or database is down, the page renders bundled seed
   content instead of going blank
 
@@ -43,7 +44,9 @@ Admin dashboard (`/admin`)
 - "Translate from English" fills the French/German fields through
   MyMemory, with DeepL as a fallback when a key is configured; nothing
   is saved until I review it and press Save
-- Messages inbox with read/unread state
+- Messages inbox with read/unread state; each new message also
+  arrives by email when `RESEND_API_KEY` is set (reply-to is the
+  visitor, so answering is one click)
 - Photo and CV upload, validated by file signature and size on the
   server
 
@@ -151,6 +154,20 @@ placeholders only.
 | `TRANSLATE_EMAIL`    | optional | Higher free MyMemory quota for admin translation    |
 | `DEEPL_API_KEY`      | optional | DeepL fallback for admin translation                |
 | `TRANSLATE_PROVIDER` | optional | Set to `deepl` to make DeepL the primary provider   |
+| `RESEND_API_KEY`     | optional | Email copy of contact messages via Resend           |
+| `CONTACT_NOTIFY_EMAIL` | optional | Notification recipient; defaults to `ADMIN_EMAIL` |
+| `RESEND_FROM`        | optional | Notification sender; defaults to `onboarding@resend.dev` |
+| `SITE_URL`           | optional | Dashboard link in the notification email            |
+
+Email notifications: create a free account at
+[resend.com](https://resend.com) **with the inbox that should
+receive the messages** (on the free tier, Resend only delivers to
+the account owner's email until a custom domain is verified), then
+API Keys → Create API Key, and put the key in `RESEND_API_KEY`
+(Vercel env in production). The key is a secret — never commit it or
+paste it in chat. Without it, contact messages are saved to the
+dashboard only. If sending fails, the message is still saved and the
+visitor still sees success; the failure is logged server-side.
 
 ## Scripts
 
@@ -162,15 +179,16 @@ placeholders only.
 | `npm test`                      | Frontend tests (37)               |
 | `npm run format`                | Format the code with Prettier     |
 | `npm --prefix backend run dev`  | API dev server (port 4000, watch) |
-| `npm --prefix backend test`     | Backend tests (43)                |
+| `npm --prefix backend test`     | Backend tests (50)                |
 | `npm --prefix backend run seed` | Seed the database from the CLI    |
 
 ## Testing
 
-80 tests in total: 37 frontend, 43 backend. Backend tests run the
+87 tests in total: 37 frontend, 50 backend. Backend tests run the
 real Express app against pg-mem, an in-memory PostgreSQL that executes
 the same SQL as production — they cover auth, admin CRUD, messages,
-uploads, translation fallback and seed de-duplication.
+uploads, translation fallback, seed de-duplication and the contact
+email notification (mocked Resend fetch).
 
 ```bash
 npm test
@@ -212,8 +230,9 @@ Two details in `vercel.json` are load-bearing:
 - Uploads are checked by file signature and size, not by extension.
 - Secrets live only in environment variables — none in the repo.
 
-Known limits, by design: no email sending or password reset (messages
-are read in the dashboard), and uploaded files are stored in
+Known limits, by design: no password reset by email, and the contact
+notification needs a Resend API key (without one, messages are read
+in the dashboard only). Uploaded files are stored in
 PostgreSQL as data URIs, which is fine at this size. Object storage is
 the migration path if they grow.
 

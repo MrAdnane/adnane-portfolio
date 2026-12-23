@@ -15,6 +15,7 @@ const jwt = require('jsonwebtoken');
 const { initDatabase } = require('./seed');
 const v = require('./validate');
 const { LANGS: TRANSLATE_LANGS, TranslateError, translateFields } = require('./translate');
+const { sendContactNotification } = require('./notify');
 
 const COOKIE = 'portfolio_admin';
 const PHOTO_MAX = 800 * 1024; // 800 KB stored photo cap
@@ -62,6 +63,16 @@ function createApp(options = {}) {
     // Falls back to the admin email: MyMemory gives a higher free
     // daily quota when a valid email is sent with the request.
     translateEmail: options.translateEmail ?? process.env.TRANSLATE_EMAIL ?? adminEmail ?? '',
+  };
+  // Contact-message email notification (Resend). Optional: without
+  // RESEND_API_KEY messages are saved to the dashboard only, as
+  // before. The recipient defaults to the admin email.
+  const notifyOptions = {
+    fetchImpl: options.notifyFetch,
+    apiKey: options.resendApiKey ?? process.env.RESEND_API_KEY ?? '',
+    to: options.contactNotifyEmail ?? process.env.CONTACT_NOTIFY_EMAIL ?? adminEmail ?? '',
+    from: options.resendFrom ?? process.env.RESEND_FROM ?? '',
+    siteUrl: options.siteUrl ?? process.env.SITE_URL ?? '',
   };
 
   const app = express();
@@ -306,6 +317,16 @@ function createApp(options = {}) {
         email,
         message,
       ]);
+      // Heads-up email copy (best-effort). The message is already
+      // saved, so a Resend outage must never fail the visitor's
+      // submission — log it and still answer success. Awaited rather
+      // than fire-and-forget because a serverless function may be
+      // frozen as soon as the response is sent.
+      try {
+        await sendContactNotification({ name, email, message }, notifyOptions);
+      } catch (err) {
+        console.error('Contact email notification failed:', err.message);
+      }
       res.status(201).json({ ok: true });
     })
   );

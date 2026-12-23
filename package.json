@@ -1,7 +1,7 @@
 {
   "name": "adnane-portfolio-fullstack",
   "private": true,
-  "version": "22.0.0",
+  "version": "23.0.0",
   "type": "module",
   "description": "Personal portfolio of Adnane Mouloudi — React frontend, Express API, PostgreSQL, admin dashboard, EN/FR/DE.",
   "engines": {

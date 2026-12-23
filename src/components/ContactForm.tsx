@@ -32,10 +32,15 @@ export default function ContactForm({ lang }: { lang: Lang }) {
     setState('sending');
     try {
       await apiSend('/api/messages', 'POST', {
-        name: name.trim(), email: email.trim(), message: message.trim(), website,
+        name: name.trim(),
+        email: email.trim(),
+        message: message.trim(),
+        website,
       });
       setState('sent');
-      setName(''); setEmail(''); setMessage('');
+      setName('');
+      setEmail('');
+      setMessage('');
     } catch {
       setState('failed');
     }
@@ -49,41 +54,61 @@ export default function ContactForm({ lang }: { lang: Lang }) {
   return (
     <form onSubmit={submit} noValidate className="min-w-0 max-w-full space-y-5">
       <div>
-        <label htmlFor="contact-name" className={labelClass}>{t.formName}</label>
+        <label htmlFor="contact-name" className={labelClass}>
+          {t.formName}
+        </label>
         <input
-          id="contact-name" ref={nameRef} value={name}
+          id="contact-name"
+          ref={nameRef}
+          value={name}
           onChange={(e) => setName(e.target.value)}
-          autoComplete="name" className={inputClass}
+          autoComplete="name"
+          className={inputClass}
           aria-invalid={Boolean(errors.name)}
         />
         {errors.name && <p className="mt-1 text-sm font-medium text-red-300">{errors.name}</p>}
       </div>
       <div>
-        <label htmlFor="contact-email" className={labelClass}>{t.formEmail}</label>
+        <label htmlFor="contact-email" className={labelClass}>
+          {t.formEmail}
+        </label>
         <input
-          id="contact-email" ref={emailRef} type="email" value={email}
+          id="contact-email"
+          ref={emailRef}
+          type="email"
+          value={email}
           onChange={(e) => setEmail(e.target.value)}
-          autoComplete="email" className={inputClass}
+          autoComplete="email"
+          className={inputClass}
           aria-invalid={Boolean(errors.email)}
         />
         {errors.email && <p className="mt-1 text-sm font-medium text-red-300">{errors.email}</p>}
       </div>
       <div>
-        <label htmlFor="contact-message" className={labelClass}>{t.formMessage}</label>
+        <label htmlFor="contact-message" className={labelClass}>
+          {t.formMessage}
+        </label>
         <textarea
-          id="contact-message" ref={messageRef} value={message}
+          id="contact-message"
+          ref={messageRef}
+          value={message}
           onChange={(e) => setMessage(e.target.value)}
-          rows={5} className={inputClass}
+          rows={5}
+          className={inputClass}
           aria-invalid={Boolean(errors.message)}
         />
-        {errors.message && <p className="mt-1 text-sm font-medium text-red-300">{errors.message}</p>}
+        {errors.message && (
+          <p className="mt-1 text-sm font-medium text-red-300">{errors.message}</p>
+        )}
       </div>
       {/* Honeypot: hidden from people, filled by spam bots. */}
       <div className="hidden" aria-hidden="true">
         <label>
           Website
           <input
-            tabIndex={-1} autoComplete="off" value={website}
+            tabIndex={-1}
+            autoComplete="off"
+            value={website}
             onChange={(e) => setWebsite(e.target.value)}
           />
         </label>
@@ -96,12 +121,18 @@ export default function ContactForm({ lang }: { lang: Lang }) {
         {state === 'sending' ? t.formSending : t.formSend}
       </button>
       {state === 'sent' && (
-        <p role="status" className="break-words rounded-xl border border-emerald-400/40 bg-emerald-400/10 p-4 text-emerald-200">
+        <p
+          role="status"
+          className="break-words rounded-xl border border-emerald-400/40 bg-emerald-400/10 p-4 text-emerald-200"
+        >
           {t.formSuccess}
         </p>
       )}
       {state === 'failed' && (
-        <p role="alert" className="break-words rounded-xl border border-red-400/40 bg-red-400/10 p-4 text-red-200">
+        <p
+          role="alert"
+          className="break-words rounded-xl border border-red-400/40 bg-red-400/10 p-4 text-red-200"
+        >
           {t.formError}
         </p>
       )}

@@ -7,7 +7,9 @@ const port = Number(process.env.PORT || 4000);
 const db = createDb();
 if (!db) {
   console.warn('DATABASE_URL is not set: API will answer 503.');
-  console.warn('Quick local test without a database: USE_INMEMORY_DB=1 npm --prefix backend run dev');
+  console.warn(
+    'Quick local test without a database: USE_INMEMORY_DB=1 npm --prefix backend run dev'
+  );
 }
 if (!process.env.JWT_SECRET) {
   console.warn('JWT_SECRET is not set: admin sign-in will answer 503.');

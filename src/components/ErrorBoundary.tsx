@@ -2,7 +2,7 @@ import { Component, type ReactNode } from 'react';
 
 // If one section ever throws while rendering, the rest of the page
 // keeps working and the visitor sees a short note instead of a
-// blank screen. This is the direct lesson from the Lovable crash.
+// blank screen.
 export default class ErrorBoundary extends Component<
   { children: ReactNode; message: string },
   { failed: boolean }

@@ -5,12 +5,10 @@
 // then swaps in the live database content when /api/content answers.
 // If the API is down, slow, or returns a broken record, visitors still
 // see the correct portfolio. The page can never be blank, and one bad
-// record can never crash the whole site (the Lovable lesson).
+// record can never crash the whole site.
 
 import fallbackJson from '../../shared/content.json';
-import type {
-  Content, I18nList, I18nText, Lang,
-} from '../types';
+import type { Content, I18nList, I18nText, Lang } from '../types';
 import { LANGS } from '../types';
 import { isAccentId, DEFAULT_ACCENT } from './accents';
 
@@ -48,9 +46,7 @@ function i18nList(v: unknown, fallback: I18nList): I18nList {
 }
 
 function stringList(v: unknown, fallback: string[]): string[] {
-  return Array.isArray(v)
-    ? v.filter((i): i is string => typeof i === 'string')
-    : fallback;
+  return Array.isArray(v) ? v.filter((i): i is string => typeof i === 'string') : fallback;
 }
 
 const EMPTY_I18N: I18nText = { en: '', fr: '', de: '' };
@@ -72,18 +68,24 @@ export function normalizeContent(raw: unknown, fallback: Content): Content {
     availability: i18n(rawProfile.availability, fp.availability),
     email: str(rawProfile.email, fp.email),
     phone: str(rawProfile.phone, fp.phone),
-    whatsappEnabled: typeof rawProfile.whatsappEnabled === 'boolean'
-      ? rawProfile.whatsappEnabled : fp.whatsappEnabled,
+    whatsappEnabled:
+      typeof rawProfile.whatsappEnabled === 'boolean'
+        ? rawProfile.whatsappEnabled
+        : fp.whatsappEnabled,
     location: i18n(rawProfile.location, fp.location),
     github: safeUrl(rawProfile.github) || fp.github,
     linkedin: safeUrl(rawProfile.linkedin) || fp.linkedin,
     photoUrl: safeUrl(rawProfile.photoUrl) || fp.photoUrl,
-    accent: isAccentId(rawProfile.accent) ? rawProfile.accent : (fp.accent || DEFAULT_ACCENT),
+    accent: isAccentId(rawProfile.accent) ? rawProfile.accent : fp.accent || DEFAULT_ACCENT,
     hasCvEn: rawProfile.hasCvEn === true,
     hasCvFr: rawProfile.hasCvFr === true,
   };
 
-  const list = <T,>(value: unknown, fb: T[], map: (item: Record<string, unknown>) => T | null): T[] => {
+  const list = <T>(
+    value: unknown,
+    fb: T[],
+    map: (item: Record<string, unknown>) => T | null
+  ): T[] => {
     if (!Array.isArray(value)) return fb;
     const out: T[] = [];
     for (const item of value) {
@@ -143,9 +145,7 @@ export function normalizeContent(raw: unknown, fallback: Content): Content {
       period: i18n(e.period, EMPTY_I18N),
       title: i18n(e.title, EMPTY_I18N),
       place: i18n(
-        typeof e.place === 'string'
-          ? { en: e.place, fr: e.place, de: e.place }
-          : e.place,
+        typeof e.place === 'string' ? { en: e.place, fr: e.place, de: e.place } : e.place,
         EMPTY_I18N
       ),
       detail: i18n(e.detail, EMPTY_I18N),
@@ -160,9 +160,8 @@ export function normalizeContent(raw: unknown, fallback: Content): Content {
     certifications: list(raw.certifications, fallback.certifications, (c) => {
       // Name/date are translated objects; a plain string (older API)
       // is accepted and shown in every language.
-      const asI18n = (v: unknown) => (typeof v === 'string'
-        ? { en: v, fr: v, de: v }
-        : i18n(v, EMPTY_I18N));
+      const asI18n = (v: unknown) =>
+        typeof v === 'string' ? { en: v, fr: v, de: v } : i18n(v, EMPTY_I18N);
       const name = asI18n(c.name);
       if (!name.en) return null;
       return {
@@ -186,16 +185,29 @@ export const fallbackContent: Content = normalizeContent(
   {
     profile: {
       name: 'Adnane Mouloudi',
-      headline: { en: 'Junior Full Stack Developer', fr: 'Développeur Full Stack Junior', de: 'Junior Full-Stack-Entwickler' },
-      tagline: EMPTY_I18N, about: EMPTY_I18N, availability: EMPTY_I18N,
-      email: 'adn.mouloudi@gmail.com', phone: '', whatsappEnabled: false,
-      location: EMPTY_I18N, github: 'https://github.com/MrAdnane',
+      headline: {
+        en: 'Junior Full Stack Developer',
+        fr: 'Développeur Full Stack Junior',
+        de: 'Junior Full-Stack-Entwickler',
+      },
+      tagline: EMPTY_I18N,
+      about: EMPTY_I18N,
+      availability: EMPTY_I18N,
+      email: 'adn.mouloudi@gmail.com',
+      phone: '',
+      whatsappEnabled: false,
+      location: EMPTY_I18N,
+      github: 'https://github.com/MrAdnane',
       linkedin: 'https://www.linkedin.com/in/adnane-mouloudi',
       photoUrl: '/portrait.jpg',
       accent: DEFAULT_ACCENT,
     },
-    projects: [], skills: [], experience: [], education: [],
-    languages: [], certifications: [],
+    projects: [],
+    skills: [],
+    experience: [],
+    education: [],
+    languages: [],
+    certifications: [],
   }
 );
 

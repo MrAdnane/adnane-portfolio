@@ -16,8 +16,8 @@ function createDb() {
       if (err && err.code === 'MODULE_NOT_FOUND') {
         throw new Error(
           'Local test database package (pg-mem) is not installed. ' +
-          'Run this once from the main portfolio folder, then start again: ' +
-          'npm --prefix backend install --include=dev'
+            'Run this once from the main portfolio folder, then start again: ' +
+            'npm --prefix backend install --include=dev'
         );
       }
       throw err;
@@ -25,7 +25,11 @@ function createDb() {
     const mem = newDb();
     const { Pool } = mem.adapters.createPg();
     const pool = new Pool();
-    return { query: (text, params) => pool.query(text, params), inMemory: true };
+    return {
+      query: (text, params) => pool.query(text, params),
+      connect: () => pool.connect(),
+      inMemory: true,
+    };
   }
 
   const connectionString = process.env.DATABASE_URL;
@@ -35,8 +39,8 @@ function createDb() {
   if (/host-pooler\.region|user:password@|example\.com/.test(connectionString)) {
     console.warn(
       'DATABASE_URL still contains the example placeholder from .env.example, ' +
-      'so it is being ignored. Put a real Neon connection string in backend/.env, ' +
-      'or use USE_INMEMORY_DB=1 for a local test.'
+        'so it is being ignored. Put a real Neon connection string in backend/.env, ' +
+        'or use USE_INMEMORY_DB=1 for a local test.'
     );
     return null;
   }
@@ -51,7 +55,12 @@ function createDb() {
     max: 5,
   });
   pool.on('error', (err) => console.error('Database pool error:', err.message));
-  return { query: (text, params) => pool.query(text, params), inMemory: false };
+  return {
+    query: (text, params) => pool.query(text, params),
+    // Dedicated client for the transactional init lock in seed.js.
+    connect: () => pool.connect(),
+    inMemory: false,
+  };
 }
 
 module.exports = { createDb };

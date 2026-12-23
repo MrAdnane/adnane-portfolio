@@ -27,10 +27,13 @@ export default function ProjectCard({
   const limits = pick(project.limits, lang);
   const reverse = !featured && index % 2 === 0 && index > 0;
   const category =
-    project.slug === 'sayara' ? t.kindSaas
-    : project.slug === 'vera' ? t.kindEcommerce
-    : project.slug === 'injaz' ? t.kindPwa
-    : t.kindProject;
+    project.slug === 'sayara'
+      ? t.kindSaas
+      : project.slug === 'vera'
+        ? t.kindEcommerce
+        : project.slug === 'injaz'
+          ? t.kindPwa
+          : t.kindProject;
   const host = project.liveUrl.replace(/^https?:\/\//, '').replace(/\/$/, '');
 
   return (
@@ -40,7 +43,9 @@ export default function ProjectCard({
       }`}
     >
       {/* Screenshot in a browser frame */}
-      <div className={`min-w-0 max-w-full ${featured ? 'lg:col-span-7' : 'lg:col-span-6'} ${reverse ? 'lg:order-2' : ''}`}>
+      <div
+        className={`min-w-0 max-w-full ${featured ? 'lg:col-span-7' : 'lg:col-span-6'} ${reverse ? 'lg:order-2' : ''}`}
+      >
         <div className="group overflow-hidden rounded-2xl border border-border bg-surface shadow-[var(--shadow)] transition-transform duration-300 hover:-translate-y-1">
           <div className="flex min-w-0 items-center gap-3 border-b border-border bg-surface-2/70 px-4 py-2.5">
             <span className="flex shrink-0 gap-1.5" aria-hidden="true">
@@ -66,13 +71,17 @@ export default function ProjectCard({
       </div>
 
       {/* Story */}
-      <div className={`min-w-0 max-w-full ${featured ? 'lg:col-span-5' : 'lg:col-span-6'} ${reverse ? 'lg:order-1' : ''}`}>
+      <div
+        className={`min-w-0 max-w-full ${featured ? 'lg:col-span-5' : 'lg:col-span-6'} ${reverse ? 'lg:order-1' : ''}`}
+      >
         <p className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-accent-text sm:tracking-[0.18em]">
           <span>{String(index + 1).padStart(2, '0')}</span>
           <span className="h-px w-8 shrink-0 bg-accent" aria-hidden="true" />
           <span className="min-w-0 break-words">{category}</span>
         </p>
-        <h3 className={`mt-4 break-words font-semibold ${featured ? 'text-[clamp(2rem,9vw,2.5rem)] sm:text-5xl' : 'text-[clamp(1.75rem,8vw,2rem)] sm:text-4xl'}`}>
+        <h3
+          className={`mt-4 break-words font-semibold ${featured ? 'text-[clamp(2rem,9vw,2.5rem)] sm:text-5xl' : 'text-[clamp(1.75rem,8vw,2rem)] sm:text-4xl'}`}
+        >
           {project.name}
         </h3>
         <p className="mt-2 break-words font-display text-lg font-medium text-accent-text">
@@ -82,7 +91,10 @@ export default function ProjectCard({
           {pick(project.problem, lang)}
         </p>
 
-        <p className="mt-5 break-words font-mono text-[0.8rem] leading-relaxed text-faint [overflow-wrap:anywhere]" aria-label="Stack">
+        <p
+          className="mt-5 break-words font-mono text-[0.8rem] leading-relaxed text-faint [overflow-wrap:anywhere]"
+          aria-label="Stack"
+        >
           {project.stack.join('  ·  ')}
         </p>
 
@@ -96,7 +108,10 @@ export default function ProjectCard({
                 <ul className="mt-2.5 space-y-1.5 text-muted">
                   {features.map((f) => (
                     <li key={f} className="flex min-w-0 gap-2.5">
-                      <span className="mt-[0.55rem] h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+                      <span
+                        className="mt-[0.55rem] h-1.5 w-1.5 shrink-0 rounded-full bg-accent"
+                        aria-hidden="true"
+                      />
                       <span className="min-w-0 break-words">{f}</span>
                     </li>
                   ))}
@@ -107,7 +122,9 @@ export default function ProjectCard({
               <h4 className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-accent-text">
                 {t.mainChallenge}
               </h4>
-              <p className="mt-2 break-words leading-relaxed text-muted">{pick(project.challenge, lang)}</p>
+              <p className="mt-2 break-words leading-relaxed text-muted">
+                {pick(project.challenge, lang)}
+              </p>
             </div>
             {limits && (
               <div>
@@ -150,7 +167,9 @@ export default function ProjectCard({
             className="inline-flex min-h-11 max-w-full cursor-pointer items-center justify-center gap-1.5 px-2 text-center font-semibold text-accent-text transition-colors duration-200 hover:text-text"
           >
             {expanded ? t.hideCaseStudy : t.caseStudy}
-            <ChevronDownIcon className={`h-4 w-4 transition-transform duration-300 ${expanded ? 'rotate-180' : ''}`} />
+            <ChevronDownIcon
+              className={`h-4 w-4 transition-transform duration-300 ${expanded ? 'rotate-180' : ''}`}
+            />
           </button>
         </div>
       </div>

@@ -14,8 +14,15 @@ import { fileToImageDataUri } from '../lib/imageUpload';
 // (JWT httpOnly cookie); every save goes to PostgreSQL through the
 // API, so edits appear for every visitor, from any device.
 
-type Tab = 'overview' | 'projects' | 'experience' | 'skills' | 'certifications'
-  | 'profile' | 'messages' | 'password';
+type Tab =
+  | 'overview'
+  | 'projects'
+  | 'experience'
+  | 'skills'
+  | 'certifications'
+  | 'profile'
+  | 'messages'
+  | 'password';
 
 const inputClass =
   'min-h-11 w-full min-w-0 max-w-full rounded-lg border border-border bg-bg px-3 py-2 text-text transition-colors focus:border-accent';
@@ -41,9 +48,7 @@ function SkillItemsPreview({ items, t }: { items: string[]; t: UiText }) {
   const [status, setStatus] = useState<Record<string, 'ok' | 'missing'>>({});
   const names = items.map((s) => s.trim()).filter(Boolean);
   if (!names.length) return null;
-  const missing = names.filter(
-    (n) => resolveSkillIconSlug(n) === null || status[n] === 'missing',
-  );
+  const missing = names.filter((n) => resolveSkillIconSlug(n) === null || status[n] === 'missing');
   return (
     <div className="mt-2" data-skill-preview>
       <p className="mb-1.5 text-sm text-muted">{t.adminSkillIconAuto}</p>
@@ -58,7 +63,8 @@ function SkillItemsPreview({ items, t }: { items: string[]; t: UiText }) {
                 name={name}
                 className="h-5 w-5"
                 onIconStatus={(n, s) =>
-                  setStatus((prev) => (prev[n] === s ? prev : { ...prev, [n]: s }))}
+                  setStatus((prev) => (prev[n] === s ? prev : { ...prev, [n]: s }))
+                }
               />
             </span>
             {name}
@@ -84,18 +90,18 @@ interface TranslateResult {
 }
 
 async function requestTranslations(
-  fields: Record<string, string>, source: Lang
+  fields: Record<string, string>,
+  source: Lang
 ): Promise<TranslateResult> {
   const targets = LANGS.filter((l) => l !== source);
-  return apiSend<TranslateResult>(
-    '/api/admin/translate', 'POST', { source, targets, fields }
-  );
+  return apiSend<TranslateResult>('/api/admin/translate', 'POST', { source, targets, fields });
 }
 
 function providerNote(t: UiText, result: TranslateResult): string {
   const name = result.provider === 'deepl' ? 'DeepL' : 'MyMemory';
-  return t.adminTranslatedVia.replace('{provider}', name)
-    + (result.fallback ? t.adminFallbackNote : '');
+  return (
+    t.adminTranslatedVia.replace('{provider}', name) + (result.fallback ? t.adminFallbackNote : '')
+  );
 }
 
 function langName(t: UiText, l: Lang): string {
@@ -107,7 +113,13 @@ function langName(t: UiText, l: Lang): string {
 // It never saves: filled fields are marked "auto — review" until
 // edited by hand, and the admin presses Save when satisfied.
 function I18nField({
-  label, value, onChange, t, textarea, autoLangs, onAutoClear,
+  label,
+  value,
+  onChange,
+  t,
+  textarea,
+  autoLangs,
+  onAutoClear,
 }: {
   label: string;
   value: Record<Lang, string>;
@@ -125,14 +137,15 @@ function I18nField({
   const marked = new Set<Lang>([...auto, ...(autoLangs || [])]);
 
   async function translate() {
-    setNote(''); setError('');
+    setNote('');
+    setError('');
     if (!(value[source] || '').trim()) {
       setError(t.adminTranslateEmpty);
       return;
     }
     const targets = LANGS.filter((l) => l !== source);
-    if (targets.some((l) => (value[l] || '').trim())
-      && !window.confirm(t.adminTranslateConfirm)) return;
+    if (targets.some((l) => (value[l] || '').trim()) && !window.confirm(t.adminTranslateConfirm))
+      return;
     setBusy(true);
     try {
       const result = await requestTranslations({ text: value[source] }, source);
@@ -163,27 +176,36 @@ function I18nField({
       <legend className="px-1 text-sm font-bold">{label}</legend>
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <select
-          aria-label={label} value={source}
+          aria-label={label}
+          value={source}
           onChange={(e) => setSource(e.target.value as Lang)}
           className="min-h-11 rounded-lg border border-border bg-bg px-2 text-text"
         >
           {LANGS.map((l) => (
-            <option key={l} value={l}>{langName(t, l)}</option>
+            <option key={l} value={l}>
+              {langName(t, l)}
+            </option>
           ))}
         </select>
         <button type="button" disabled={busy} onClick={translate} className={ghostBtn}>
-          {busy
-            ? t.adminTranslating
-            : t.adminTranslateFrom.replace('{lang}', langName(t, source))}
+          {busy ? t.adminTranslating : t.adminTranslateFrom.replace('{lang}', langName(t, source))}
         </button>
-        {note && <span role="status" className="text-sm text-muted">{note}</span>}
-        {error && <span role="alert" className="text-sm text-red-500">{error}</span>}
+        {note && (
+          <span role="status" className="text-sm text-muted">
+            {note}
+          </span>
+        )}
+        {error && (
+          <span role="alert" className="text-sm text-red-500">
+            {error}
+          </span>
+        )}
       </div>
       <div className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-3">
         {LANGS.map((l) => (
           <Field
             key={l}
-            label={(
+            label={
               <>
                 {langName(t, l)}
                 {marked.has(l) && (
@@ -192,11 +214,12 @@ function I18nField({
                   </span>
                 )}
               </>
-            )}
+            }
           >
             {textarea ? (
               <textarea
-                rows={4} value={value[l] || ''}
+                rows={4}
+                value={value[l] || ''}
                 className={`${inputClass} ${marked.has(l) ? 'border-accent' : ''}`}
                 onChange={(e) => edit(l, e.target.value)}
               />
@@ -217,33 +240,51 @@ function I18nField({
 // "Translate all fields from …" bar shown above a record editor.
 // The parent collects its trilingual fields and applies the result.
 function TranslateAllBar({
-  t, busy, note, error, onTranslate,
+  t,
+  busy,
+  note,
+  error,
+  onTranslate,
 }: {
-  t: UiText; busy: boolean; note: string; error: string;
+  t: UiText;
+  busy: boolean;
+  note: string;
+  error: string;
   onTranslate: (source: Lang) => void;
 }) {
   const [source, setSource] = useState<Lang>('en');
   return (
     <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border p-3">
       <select
-        aria-label={t.adminTranslateAll.replace('{lang}', '')} value={source}
+        aria-label={t.adminTranslateAll.replace('{lang}', '')}
+        value={source}
         onChange={(e) => setSource(e.target.value as Lang)}
         className="min-h-11 rounded-lg border border-border bg-bg px-2 text-text"
       >
         {LANGS.map((l) => (
-          <option key={l} value={l}>{langName(t, l)}</option>
+          <option key={l} value={l}>
+            {langName(t, l)}
+          </option>
         ))}
       </select>
       <button
-        type="button" disabled={busy} className={ghostBtn}
+        type="button"
+        disabled={busy}
+        className={ghostBtn}
         onClick={() => onTranslate(source)}
       >
-        {busy
-          ? t.adminTranslating
-          : t.adminTranslateAll.replace('{lang}', langName(t, source))}
+        {busy ? t.adminTranslating : t.adminTranslateAll.replace('{lang}', langName(t, source))}
       </button>
-      {note && <span role="status" className="text-sm text-muted">{note}</span>}
-      {error && <span role="alert" className="text-sm text-red-500">{error}</span>}
+      {note && (
+        <span role="status" className="text-sm text-muted">
+          {note}
+        </span>
+      )}
+      {error && (
+        <span role="alert" className="text-sm text-red-500">
+          {error}
+        </span>
+      )}
     </div>
   );
 }
@@ -309,7 +350,12 @@ function emptyRecord(entity: string): RecordData {
 }
 
 function EntityEditor({
-  entity, records, t, onChanged, notify, onDirtyChange,
+  entity,
+  records,
+  t,
+  onChanged,
+  notify,
+  onDirtyChange,
 }: {
   entity: string;
   records: RecordData[];
@@ -327,9 +373,12 @@ function EntityEditor({
   const [pendingImage, setPendingImage] = useState<string | null>(null);
   const [removeUploaded, setRemoveUploaded] = useState(false);
   const [imageError, setImageError] = useState('');
-  const dirty = editing !== null
-    && (JSON.stringify(editing) !== original || pendingImage !== null || removeUploaded);
-  useEffect(() => { onDirtyChange(dirty); }, [dirty, onDirtyChange]);
+  const dirty =
+    editing !== null &&
+    (JSON.stringify(editing) !== original || pendingImage !== null || removeUploaded);
+  useEffect(() => {
+    onDirtyChange(dirty);
+  }, [dirty, onDirtyChange]);
   useEffect(() => () => onDirtyChange(false), [onDirtyChange]);
 
   // The URL field edits the stored path/URL; an uploaded image (if
@@ -350,7 +399,9 @@ function EntityEditor({
     setImageError('');
     setEditingState(editable);
   }
-  function setEditing(record: RecordData | null) { setEditingState(record); }
+  function setEditing(record: RecordData | null) {
+    setEditingState(record);
+  }
   const [error, setError] = useState('');
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -363,13 +414,12 @@ function EntityEditor({
     (f) => f.type === 'i18n' || f.type === 'i18nText' || f.type === 'i18nList'
   );
   const fieldText = (record: RecordData, f: FieldDef, l: Lang): string =>
-    f.type === 'i18nList'
-      ? (record[f.key]?.[l] || []).join('\n')
-      : (record[f.key]?.[l] || '');
+    f.type === 'i18nList' ? (record[f.key]?.[l] || []).join('\n') : record[f.key]?.[l] || '';
 
   async function translateAll(source: Lang) {
     if (!editing) return;
-    setTranslateNote(''); setTranslateError('');
+    setTranslateNote('');
+    setTranslateError('');
     const fields: Record<string, string> = {};
     for (const f of i18nDefs) {
       const text = fieldText(editing, f, source);
@@ -381,7 +431,8 @@ function EntityEditor({
     }
     const targets = LANGS.filter((l) => l !== source);
     const wouldOverwrite = i18nDefs.some((f) =>
-      targets.some((l) => fieldText(editing, f, l).trim()));
+      targets.some((l) => fieldText(editing, f, l).trim())
+    );
     if (wouldOverwrite && !window.confirm(t.adminTranslateConfirm)) return;
     setTranslateBusy(true);
     try {
@@ -394,9 +445,13 @@ function EntityEditor({
         for (const l of targets) {
           const text = translations[l]?.[f.key];
           if (typeof text !== 'string') continue;
-          next[f.key][l] = f.type === 'i18nList'
-            ? text.split('\n').map((s) => s.trim()).filter(Boolean)
-            : text;
+          next[f.key][l] =
+            f.type === 'i18nList'
+              ? text
+                  .split('\n')
+                  .map((s) => s.trim())
+                  .filter(Boolean)
+              : text;
         }
         marked[f.key] = targets;
       }
@@ -447,7 +502,9 @@ function EntityEditor({
     const errors = validate(editing);
     setFieldErrors(errors);
     if (Object.keys(errors).length) return;
-    setBusy(true); setError(''); setSaved(false);
+    setBusy(true);
+    setError('');
+    setSaved(false);
     try {
       let recordId = editing.id;
       if (editing.id) await apiSend(`/api/admin/${entity}/${editing.id}`, 'PUT', editing);
@@ -483,9 +540,18 @@ function EntityEditor({
       // Swap order values; equal sorts get nudged apart first.
       let a = Number(current.sort || 0);
       let b = Number(other.sort || 0);
-      if (a === b) { a = index; b = index + dir; }
-      await apiSend(`/api/admin/${entity}/${current.id}`, 'PUT', { ...editableRecord(current), sort: b });
-      await apiSend(`/api/admin/${entity}/${other.id}`, 'PUT', { ...editableRecord(other), sort: a });
+      if (a === b) {
+        a = index;
+        b = index + dir;
+      }
+      await apiSend(`/api/admin/${entity}/${current.id}`, 'PUT', {
+        ...editableRecord(current),
+        sort: b,
+      });
+      await apiSend(`/api/admin/${entity}/${other.id}`, 'PUT', {
+        ...editableRecord(other),
+        sort: a,
+      });
       notify(t.adminSaved);
       onChanged();
     } catch (err) {
@@ -511,24 +577,38 @@ function EntityEditor({
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     if (!q) return records;
-    return records.filter((r) =>
-      JSON.stringify(r).toLowerCase().includes(q));
+    return records.filter((r) => JSON.stringify(r).toLowerCase().includes(q));
   }, [records, search]);
 
   return (
     <div className="space-y-4">
-      {error && <p role="alert" className="rounded-lg border border-border bg-surface p-3 text-red-500">{error}</p>}
-      {saved && <p role="status" className="rounded-lg border border-border bg-surface p-3">{t.adminSaved}</p>}
+      {error && (
+        <p role="alert" className="rounded-lg border border-border bg-surface p-3 text-red-500">
+          {error}
+        </p>
+      )}
+      {saved && (
+        <p role="status" className="rounded-lg border border-border bg-surface p-3">
+          {t.adminSaved}
+        </p>
+      )}
 
       {!editing && (
         <>
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" className={btnClass} onClick={() => startEditing(emptyRecord(entity))}>
+            <button
+              type="button"
+              className={btnClass}
+              onClick={() => startEditing(emptyRecord(entity))}
+            >
               + {t.adminAdd}
             </button>
             <input
-              type="search" value={search} onChange={(e) => setSearch(e.target.value)}
-              placeholder={t.adminSearch} aria-label={t.adminSearch}
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder={t.adminSearch}
+              aria-label={t.adminSearch}
               className={`${inputClass} max-w-xs`}
             />
             <span className="font-mono text-sm text-faint">{records.length}</span>
@@ -549,8 +629,12 @@ function EntityEditor({
                 return (
                   <li key={r.id} className="flex min-w-0 flex-wrap items-center gap-2 p-3">
                     {thumb ? (
-                      <img src={thumb} alt="" loading="lazy"
-                        className="h-11 w-16 shrink-0 rounded-lg border border-border bg-white object-cover" />
+                      <img
+                        src={thumb}
+                        alt=""
+                        loading="lazy"
+                        className="h-11 w-16 shrink-0 rounded-lg border border-border bg-white object-cover"
+                      />
                     ) : (
                       <span className="grid h-11 w-16 shrink-0 place-items-center rounded-lg border border-border bg-surface-2 font-mono text-xs text-faint">
                         {index + 1}
@@ -559,7 +643,9 @@ function EntityEditor({
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-semibold">{labelOf(r)}</span>
                       {(r.issuer || r.place) && (
-                        <span className="block truncate text-sm text-muted">{r.issuer || r.place}</span>
+                        <span className="block truncate text-sm text-muted">
+                          {r.issuer || r.place}
+                        </span>
                       )}
                       {entity === 'skills' && Array.isArray(r.items) && (
                         <span className="mt-1 flex flex-wrap items-center gap-1.5 text-accent-text">
@@ -569,12 +655,26 @@ function EntityEditor({
                         </span>
                       )}
                     </span>
-                    <button type="button" className={ghostBtn} disabled={index === 0}
-                      aria-label={`${t.adminMoveUp}: ${labelOf(r)}`} title={t.adminMoveUp}
-                      onClick={() => move(index, -1)}>↑</button>
-                    <button type="button" className={ghostBtn} disabled={index === records.length - 1}
-                      aria-label={`${t.adminMoveDown}: ${labelOf(r)}`} title={t.adminMoveDown}
-                      onClick={() => move(index, 1)}>↓</button>
+                    <button
+                      type="button"
+                      className={ghostBtn}
+                      disabled={index === 0}
+                      aria-label={`${t.adminMoveUp}: ${labelOf(r)}`}
+                      title={t.adminMoveUp}
+                      onClick={() => move(index, -1)}
+                    >
+                      ↑
+                    </button>
+                    <button
+                      type="button"
+                      className={ghostBtn}
+                      disabled={index === records.length - 1}
+                      aria-label={`${t.adminMoveDown}: ${labelOf(r)}`}
+                      title={t.adminMoveDown}
+                      onClick={() => move(index, 1)}
+                    >
+                      ↓
+                    </button>
                     <button type="button" className={ghostBtn} onClick={() => startEditing(r)}>
                       {t.adminEdit}
                     </button>
@@ -590,32 +690,54 @@ function EntityEditor({
       )}
 
       {editing && (
-        <form onSubmit={save} noValidate className="min-w-0 max-w-full space-y-4 rounded-xl border border-border bg-surface p-4">
+        <form
+          onSubmit={save}
+          noValidate
+          className="min-w-0 max-w-full space-y-4 rounded-xl border border-border bg-surface p-4"
+        >
           {dirty && (
-            <p role="status" className="inline-flex items-center gap-2 rounded-full border border-accent px-3 py-1 text-sm font-semibold text-accent-text">
+            <p
+              role="status"
+              className="inline-flex items-center gap-2 rounded-full border border-accent px-3 py-1 text-sm font-semibold text-accent-text"
+            >
               <span className="h-2 w-2 rounded-full bg-accent" aria-hidden="true" />
               {t.adminUnsaved}
             </p>
           )}
-          <TranslateAllBar t={t} busy={translateBusy} note={translateNote}
-            error={translateError} onTranslate={translateAll} />
+          <TranslateAllBar
+            t={t}
+            busy={translateBusy}
+            note={translateNote}
+            error={translateError}
+            onTranslate={translateAll}
+          />
           {ENTITY_FIELDS[entity].map((f) => {
             const value = editing[f.key];
             const set = (val: any) => setEditing({ ...editing, [f.key]: val });
             const autoProps = {
               autoLangs: autoFields[f.key] || [],
-              onAutoClear: (l: Lang) => setAutoFields({
-                ...autoFields,
-                [f.key]: (autoFields[f.key] || []).filter((x) => x !== l),
-              }),
+              onAutoClear: (l: Lang) =>
+                setAutoFields({
+                  ...autoFields,
+                  [f.key]: (autoFields[f.key] || []).filter((x) => x !== l),
+                }),
             };
             if (f.type === 'i18n' || f.type === 'i18nText') {
               return (
                 <div key={f.key}>
-                  <I18nField label={f.label(t)} t={t}
+                  <I18nField
+                    label={f.label(t)}
+                    t={t}
                     textarea={f.type === 'i18nText'}
-                    value={value} onChange={set} {...autoProps} />
-                  {fieldErrors[f.key] && <p role="alert" className="mt-1 text-sm text-red-500">{fieldErrors[f.key]}</p>}
+                    value={value}
+                    onChange={set}
+                    {...autoProps}
+                  />
+                  {fieldErrors[f.key] && (
+                    <p role="alert" className="mt-1 text-sm text-red-500">
+                      {fieldErrors[f.key]}
+                    </p>
+                  )}
                 </div>
               );
             }
@@ -626,22 +748,39 @@ function EntityEditor({
                 de: (value.de || []).join('\n'),
               };
               return (
-                <I18nField key={f.key} label={f.label(t)} t={t} textarea value={asText}
+                <I18nField
+                  key={f.key}
+                  label={f.label(t)}
+                  t={t}
+                  textarea
+                  value={asText}
                   {...autoProps}
-                  onChange={(v) => set({
-                    en: v.en.split('\n'), fr: v.fr.split('\n'), de: v.de.split('\n'),
-                  })} />
+                  onChange={(v) =>
+                    set({
+                      en: v.en.split('\n'),
+                      fr: v.fr.split('\n'),
+                      de: v.de.split('\n'),
+                    })
+                  }
+                />
               );
             }
             if (f.type === 'list') {
               return (
                 <div key={f.key}>
                   <Field label={f.label(t)}>
-                    <input className={inputClass} value={(value || []).join(', ')}
+                    <input
+                      className={inputClass}
+                      value={(value || []).join(', ')}
                       aria-invalid={Boolean(fieldErrors[f.key])}
-                      onChange={(e) => set(e.target.value.split(',').map((s) => s.trim()))} />
+                      onChange={(e) => set(e.target.value.split(',').map((s) => s.trim()))}
+                    />
                   </Field>
-                  {fieldErrors[f.key] && <p role="alert" className="mt-1 text-sm text-red-500">{fieldErrors[f.key]}</p>}
+                  {fieldErrors[f.key] && (
+                    <p role="alert" className="mt-1 text-sm text-red-500">
+                      {fieldErrors[f.key]}
+                    </p>
+                  )}
                   {entity === 'skills' && f.key === 'items' && (
                     <SkillItemsPreview items={value || []} t={t} />
                   )}
@@ -651,7 +790,11 @@ function EntityEditor({
             if (f.type === 'kind') {
               return (
                 <Field key={f.key} label={f.label(t)}>
-                  <select className={inputClass} value={value} onChange={(e) => set(e.target.value)}>
+                  <select
+                    className={inputClass}
+                    value={value}
+                    onChange={(e) => set(e.target.value)}
+                  >
                     <option value="training">{t.kindTraining}</option>
                     <option value="internship">{t.kindInternship}</option>
                     <option value="job">{t.kindJob}</option>
@@ -668,63 +811,91 @@ function EntityEditor({
                     type={f.type === 'number' ? 'number' : 'text'}
                     value={value ?? ''}
                     aria-invalid={Boolean(fieldErrors[f.key])}
-                    onChange={(e) => set(f.type === 'number' ? Number(e.target.value) : e.target.value)}
+                    onChange={(e) =>
+                      set(f.type === 'number' ? Number(e.target.value) : e.target.value)
+                    }
                   />
                 </Field>
-                {fieldErrors[f.key] && <p role="alert" className="mt-1 text-sm text-red-500">{fieldErrors[f.key]}</p>}
-                {isImage && (() => {
-                  const uploadedSrc = editing.hasUploadedImage && editing.id
-                    ? `/api/${entity}/${editing.id}/image` : '';
-                  const preview = pendingImage
-                    || (!removeUploaded && uploadedSrc)
-                    || (typeof value === 'string' ? value : '');
-                  return (
-                    <div className="mt-2 space-y-2">
-                      {preview && (
-                        <img src={preview} alt="" className="max-h-44 rounded-xl border border-border bg-white object-contain" />
-                      )}
-                      {editing.hasUploadedImage && !pendingImage && !removeUploaded && (
-                        <p role="status" className="text-sm text-muted">{t.adminImageUploadedActive}</p>
-                      )}
-                      {pendingImage && (
-                        <p role="status" className="text-sm font-semibold text-accent-text">{t.adminImageWillUpload}</p>
-                      )}
-                      {removeUploaded && (
-                        <p role="status" className="text-sm font-semibold text-accent-text">{t.adminImageWillRemove}</p>
-                      )}
-                      <div className="flex flex-wrap items-center gap-2">
-                        <input
-                          type="file" accept="image/jpeg,image/png,image/webp"
-                          aria-label={t.adminImageUpload}
-                          className="min-h-11 text-sm"
-                          onChange={async (e) => {
-                            const file = e.target.files?.[0];
-                            e.target.value = '';
-                            if (!file) return;
-                            setImageError('');
-                            try {
-                              setPendingImage(await fileToImageDataUri(file));
-                              setRemoveUploaded(false);
-                            } catch (err) {
-                              setImageError(err instanceof Error ? err.message : 'Error');
-                            }
-                          }}
-                        />
-                        {(pendingImage || (editing.hasUploadedImage && !removeUploaded)) && (
-                          <button type="button" className={ghostBtn}
-                            onClick={() => {
-                              if (pendingImage) setPendingImage(null);
-                              else setRemoveUploaded(true);
-                            }}>
-                            {t.adminImageRemoveUploaded}
-                          </button>
+                {fieldErrors[f.key] && (
+                  <p role="alert" className="mt-1 text-sm text-red-500">
+                    {fieldErrors[f.key]}
+                  </p>
+                )}
+                {isImage &&
+                  (() => {
+                    const uploadedSrc =
+                      editing.hasUploadedImage && editing.id
+                        ? `/api/${entity}/${editing.id}/image`
+                        : '';
+                    const preview =
+                      pendingImage ||
+                      (!removeUploaded && uploadedSrc) ||
+                      (typeof value === 'string' ? value : '');
+                    return (
+                      <div className="mt-2 space-y-2">
+                        {preview && (
+                          <img
+                            src={preview}
+                            alt=""
+                            className="max-h-44 rounded-xl border border-border bg-white object-contain"
+                          />
+                        )}
+                        {editing.hasUploadedImage && !pendingImage && !removeUploaded && (
+                          <p role="status" className="text-sm text-muted">
+                            {t.adminImageUploadedActive}
+                          </p>
+                        )}
+                        {pendingImage && (
+                          <p role="status" className="text-sm font-semibold text-accent-text">
+                            {t.adminImageWillUpload}
+                          </p>
+                        )}
+                        {removeUploaded && (
+                          <p role="status" className="text-sm font-semibold text-accent-text">
+                            {t.adminImageWillRemove}
+                          </p>
+                        )}
+                        <div className="flex flex-wrap items-center gap-2">
+                          <input
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp"
+                            aria-label={t.adminImageUpload}
+                            className="min-h-11 text-sm"
+                            onChange={async (e) => {
+                              const file = e.target.files?.[0];
+                              e.target.value = '';
+                              if (!file) return;
+                              setImageError('');
+                              try {
+                                setPendingImage(await fileToImageDataUri(file));
+                                setRemoveUploaded(false);
+                              } catch (err) {
+                                setImageError(err instanceof Error ? err.message : 'Error');
+                              }
+                            }}
+                          />
+                          {(pendingImage || (editing.hasUploadedImage && !removeUploaded)) && (
+                            <button
+                              type="button"
+                              className={ghostBtn}
+                              onClick={() => {
+                                if (pendingImage) setPendingImage(null);
+                                else setRemoveUploaded(true);
+                              }}
+                            >
+                              {t.adminImageRemoveUploaded}
+                            </button>
+                          )}
+                        </div>
+                        <p className="text-sm text-muted">{t.adminImageUploadNote}</p>
+                        {imageError && (
+                          <p role="alert" className="text-sm text-red-500">
+                            {imageError}
+                          </p>
                         )}
                       </div>
-                      <p className="text-sm text-muted">{t.adminImageUploadNote}</p>
-                      {imageError && <p role="alert" className="text-sm text-red-500">{imageError}</p>}
-                    </div>
-                  );
-                })()}
+                    );
+                  })()}
               </div>
             );
           })}
@@ -732,8 +903,13 @@ function EntityEditor({
             <button type="submit" disabled={busy} className={btnClass}>
               {busy ? t.adminSaving : t.adminSave}
             </button>
-            <button type="button" className={ghostBtn}
-              onClick={() => { if (!dirty || window.confirm(t.adminDiscardConfirm)) setEditing(null); }}>
+            <button
+              type="button"
+              className={ghostBtn}
+              onClick={() => {
+                if (!dirty || window.confirm(t.adminDiscardConfirm)) setEditing(null);
+              }}
+            >
               {t.adminCancel}
             </button>
           </div>
@@ -744,11 +920,25 @@ function EntityEditor({
 }
 
 function UploadField({
-  label, path, accept, maxBytes, active, t, onChanged, notify, previewUrl,
+  label,
+  path,
+  accept,
+  maxBytes,
+  active,
+  t,
+  onChanged,
+  notify,
+  previewUrl,
 }: {
-  label: string; path: string; accept: string; maxBytes: number;
-  active: boolean; t: UiText; onChanged: () => void;
-  notify: Notify; previewUrl?: string;
+  label: string;
+  path: string;
+  accept: string;
+  maxBytes: number;
+  active: boolean;
+  t: UiText;
+  onChanged: () => void;
+  notify: Notify;
+  previewUrl?: string;
 }) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -784,18 +974,26 @@ function UploadField({
     <div className="rounded-xl border border-border p-3">
       <p className="mb-1 text-sm font-bold">{label}</p>
       {previewUrl && (
-        <img src={previewUrl} alt="" className="mb-2 h-24 w-20 rounded-xl border border-border object-cover" />
+        <img
+          src={previewUrl}
+          alt=""
+          className="mb-2 h-24 w-20 rounded-xl border border-border object-cover"
+        />
       )}
       <p className="mb-2 text-sm text-muted">{active ? t.adminUploaded : t.adminBundled}</p>
       <div className="flex flex-wrap items-center gap-2">
         <input
-          type="file" accept={accept} aria-label={label}
+          type="file"
+          accept={accept}
+          aria-label={label}
           onChange={(e) => onFile(e.target.files?.[0])}
           className="min-h-11 text-sm"
         />
         {active && (
           <button
-            type="button" className={ghostBtn} disabled={busy}
+            type="button"
+            className={ghostBtn}
+            disabled={busy}
             onClick={async () => {
               await api(path, { method: 'DELETE' }).catch(() => {});
               notify(t.adminDeleted);
@@ -806,14 +1004,29 @@ function UploadField({
           </button>
         )}
       </div>
-      {error && <p role="alert" className="mt-2 text-sm text-red-500">{error}</p>}
+      {error && (
+        <p role="alert" className="mt-2 text-sm text-red-500">
+          {error}
+        </p>
+      )}
     </div>
   );
 }
 
-function ProfileEditor({ content, t, lang, onChanged, notify, onDirtyChange }: {
-  content: Content; t: UiText; lang: Lang; onChanged: () => void;
-  notify: Notify; onDirtyChange: (dirty: boolean) => void;
+function ProfileEditor({
+  content,
+  t,
+  lang,
+  onChanged,
+  notify,
+  onDirtyChange,
+}: {
+  content: Content;
+  t: UiText;
+  lang: Lang;
+  onChanged: () => void;
+  notify: Notify;
+  onDirtyChange: (dirty: boolean) => void;
 }) {
   const [form, setForm] = useState<RecordData>(() => structuredClone(content.profile));
   const [error, setError] = useState('');
@@ -830,13 +1043,16 @@ function ProfileEditor({ content, t, lang, onChanged, notify, onDirtyChange }: {
   const dirty = JSON.stringify(form) !== initialRef.current;
   // Leaving without saving reverts the live colour preview.
   useEffect(() => () => applyAccent(savedAccentRef.current), []);
-  useEffect(() => { onDirtyChange(dirty); }, [dirty, onDirtyChange]);
+  useEffect(() => {
+    onDirtyChange(dirty);
+  }, [dirty, onDirtyChange]);
   useEffect(() => () => onDirtyChange(false), [onDirtyChange]);
 
   const PROFILE_I18N = ['headline', 'tagline', 'about', 'availability', 'location'];
 
   async function translateAll(source: Lang) {
-    setTranslateNote(''); setTranslateError('');
+    setTranslateNote('');
+    setTranslateError('');
     const fields: Record<string, string> = {};
     for (const key of PROFILE_I18N) {
       const text = form[key]?.[source] || '';
@@ -848,7 +1064,8 @@ function ProfileEditor({ content, t, lang, onChanged, notify, onDirtyChange }: {
     }
     const targets = LANGS.filter((l) => l !== source);
     const wouldOverwrite = PROFILE_I18N.some((key) =>
-      targets.some((l) => (form[key]?.[l] || '').trim()));
+      targets.some((l) => (form[key]?.[l] || '').trim())
+    );
     if (wouldOverwrite && !window.confirm(t.adminTranslateConfirm)) return;
     setTranslateBusy(true);
     try {
@@ -875,10 +1092,11 @@ function ProfileEditor({ content, t, lang, onChanged, notify, onDirtyChange }: {
 
   const autoProps = (key: string) => ({
     autoLangs: autoFields[key] || [],
-    onAutoClear: (l: Lang) => setAutoFields({
-      ...autoFields,
-      [key]: (autoFields[key] || []).filter((x) => x !== l),
-    }),
+    onAutoClear: (l: Lang) =>
+      setAutoFields({
+        ...autoFields,
+        [key]: (autoFields[key] || []).filter((x) => x !== l),
+      }),
   });
 
   async function save(e: React.FormEvent) {
@@ -893,7 +1111,9 @@ function ProfileEditor({ content, t, lang, onChanged, notify, onDirtyChange }: {
     }
     setFieldErrors(errors);
     if (Object.keys(errors).length) return;
-    setBusy(true); setError(''); setSaved(false);
+    setBusy(true);
+    setError('');
+    setSaved(false);
     try {
       await apiSend('/api/admin/profile', 'PUT', form);
       initialRef.current = JSON.stringify(form);
@@ -912,33 +1132,66 @@ function ProfileEditor({ content, t, lang, onChanged, notify, onDirtyChange }: {
 
   return (
     <form onSubmit={save} noValidate className="space-y-4">
-      {error && <p role="alert" className="rounded-lg border border-border bg-surface p-3 text-red-500">{error}</p>}
-      {saved && <p role="status" className="rounded-lg border border-border bg-surface p-3">{t.adminSaved}</p>}
+      {error && (
+        <p role="alert" className="rounded-lg border border-border bg-surface p-3 text-red-500">
+          {error}
+        </p>
+      )}
+      {saved && (
+        <p role="status" className="rounded-lg border border-border bg-surface p-3">
+          {t.adminSaved}
+        </p>
+      )}
       {dirty && (
-        <p role="status" className="inline-flex items-center gap-2 rounded-full border border-accent px-3 py-1 text-sm font-semibold text-accent-text">
+        <p
+          role="status"
+          className="inline-flex items-center gap-2 rounded-full border border-accent px-3 py-1 text-sm font-semibold text-accent-text"
+        >
           <span className="h-2 w-2 rounded-full bg-accent" aria-hidden="true" />
           {t.adminUnsaved}
         </p>
       )}
       <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
         <Field label={t.fieldName}>
-          <input className={inputClass} value={form.name} onChange={(e) => set('name', e.target.value)} />
+          <input
+            className={inputClass}
+            value={form.name}
+            onChange={(e) => set('name', e.target.value)}
+          />
         </Field>
         <Field label={t.adminEmail}>
-          <input className={inputClass} type="email" value={form.email} onChange={(e) => set('email', e.target.value)} />
+          <input
+            className={inputClass}
+            type="email"
+            value={form.email}
+            onChange={(e) => set('email', e.target.value)}
+          />
         </Field>
         <Field label={t.fieldPhone}>
-          <input className={inputClass} value={form.phone} onChange={(e) => set('phone', e.target.value)} />
+          <input
+            className={inputClass}
+            value={form.phone}
+            onChange={(e) => set('phone', e.target.value)}
+          />
         </Field>
         <Field label={t.fieldGithub}>
-          <input className={inputClass} value={form.github} onChange={(e) => set('github', e.target.value)} />
+          <input
+            className={inputClass}
+            value={form.github}
+            onChange={(e) => set('github', e.target.value)}
+          />
         </Field>
         <Field label={t.fieldLinkedin}>
-          <input className={inputClass} value={form.linkedin} onChange={(e) => set('linkedin', e.target.value)} />
+          <input
+            className={inputClass}
+            value={form.linkedin}
+            onChange={(e) => set('linkedin', e.target.value)}
+          />
         </Field>
         <label className="flex min-h-11 items-center gap-3 font-semibold">
           <input
-            type="checkbox" className="h-5 w-5"
+            type="checkbox"
+            className="h-5 w-5"
             checked={Boolean(form.whatsappEnabled)}
             onChange={(e) => set('whatsappEnabled', e.target.checked)}
           />
@@ -946,7 +1199,9 @@ function ProfileEditor({ content, t, lang, onChanged, notify, onDirtyChange }: {
         </label>
       </div>
       {Object.entries(fieldErrors).map(([key, message]) => (
-        <p key={key} role="alert" className="text-sm text-red-500">{message}</p>
+        <p key={key} role="alert" className="text-sm text-red-500">
+          {message}
+        </p>
       ))}
       <fieldset className="min-w-0 max-w-full rounded-xl border border-border p-3">
         <legend className="px-1 text-sm font-bold">{t.adminAccent}</legend>
@@ -956,9 +1211,15 @@ function ProfileEditor({ content, t, lang, onChanged, notify, onDirtyChange }: {
             const selected = form.accent === preset.id;
             return (
               <button
-                key={preset.id} type="button" role="radio" aria-checked={selected}
+                key={preset.id}
+                type="button"
+                role="radio"
+                aria-checked={selected}
                 data-accent-preset={preset.id}
-                onClick={() => { set('accent', preset.id); applyAccent(preset.id); }}
+                onClick={() => {
+                  set('accent', preset.id);
+                  applyAccent(preset.id);
+                }}
                 className={`flex min-h-11 items-center gap-2.5 rounded-xl border px-3 py-2 font-semibold transition-colors ${
                   selected ? 'border-accent bg-surface-2' : 'border-border hover:border-accent'
                 }`}
@@ -968,7 +1229,10 @@ function ProfileEditor({ content, t, lang, onChanged, notify, onDirtyChange }: {
                   className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-border"
                   style={{ backgroundColor: preset.identity }}
                 >
-                  <span className="h-3.5 w-3.5 rounded-full" style={{ backgroundColor: preset.accent }} />
+                  <span
+                    className="h-3.5 w-3.5 rounded-full"
+                    style={{ backgroundColor: preset.accent }}
+                  />
                 </span>
                 {preset.label[lang]}
               </button>
@@ -976,35 +1240,101 @@ function ProfileEditor({ content, t, lang, onChanged, notify, onDirtyChange }: {
           })}
         </div>
       </fieldset>
-      <TranslateAllBar t={t} busy={translateBusy} note={translateNote}
-        error={translateError} onTranslate={translateAll} />
-      <I18nField label={t.fieldHeadline} t={t} value={form.headline} onChange={(v) => set('headline', v)} {...autoProps('headline')} />
-      <I18nField label={t.fieldTagline} t={t} textarea value={form.tagline} onChange={(v) => set('tagline', v)} {...autoProps('tagline')} />
-      <I18nField label={t.fieldAbout} t={t} textarea value={form.about} onChange={(v) => set('about', v)} {...autoProps('about')} />
-      <I18nField label={t.fieldAvailability} t={t} value={form.availability} onChange={(v) => set('availability', v)} {...autoProps('availability')} />
-      <I18nField label={t.fieldLocation} t={t} value={form.location} onChange={(v) => set('location', v)} {...autoProps('location')} />
+      <TranslateAllBar
+        t={t}
+        busy={translateBusy}
+        note={translateNote}
+        error={translateError}
+        onTranslate={translateAll}
+      />
+      <I18nField
+        label={t.fieldHeadline}
+        t={t}
+        value={form.headline}
+        onChange={(v) => set('headline', v)}
+        {...autoProps('headline')}
+      />
+      <I18nField
+        label={t.fieldTagline}
+        t={t}
+        textarea
+        value={form.tagline}
+        onChange={(v) => set('tagline', v)}
+        {...autoProps('tagline')}
+      />
+      <I18nField
+        label={t.fieldAbout}
+        t={t}
+        textarea
+        value={form.about}
+        onChange={(v) => set('about', v)}
+        {...autoProps('about')}
+      />
+      <I18nField
+        label={t.fieldAvailability}
+        t={t}
+        value={form.availability}
+        onChange={(v) => set('availability', v)}
+        {...autoProps('availability')}
+      />
+      <I18nField
+        label={t.fieldLocation}
+        t={t}
+        value={form.location}
+        onChange={(v) => set('location', v)}
+        {...autoProps('location')}
+      />
       <button type="submit" disabled={busy} className={btnClass}>
         {busy ? t.adminSaving : t.adminSave}
       </button>
 
       <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-3">
-        <UploadField label={t.adminPhoto} path="/api/admin/profile/photo"
-          accept="image/jpeg,image/png,image/webp" maxBytes={800 * 1024}
-          active={content.profile.photoUrl.startsWith('/api/')} t={t} onChanged={onChanged}
-          notify={notify} previewUrl={content.profile.photoUrl} />
-        <UploadField label={t.adminCvEn} path="/api/admin/profile/cv-en"
-          accept="application/pdf" maxBytes={1500 * 1024}
-          active={Boolean(content.profile.hasCvEn)} t={t} onChanged={onChanged} notify={notify} />
-        <UploadField label={t.adminCvFr} path="/api/admin/profile/cv-fr"
-          accept="application/pdf" maxBytes={1500 * 1024}
-          active={Boolean(content.profile.hasCvFr)} t={t} onChanged={onChanged} notify={notify} />
+        <UploadField
+          label={t.adminPhoto}
+          path="/api/admin/profile/photo"
+          accept="image/jpeg,image/png,image/webp"
+          maxBytes={800 * 1024}
+          active={content.profile.photoUrl.startsWith('/api/')}
+          t={t}
+          onChanged={onChanged}
+          notify={notify}
+          previewUrl={content.profile.photoUrl}
+        />
+        <UploadField
+          label={t.adminCvEn}
+          path="/api/admin/profile/cv-en"
+          accept="application/pdf"
+          maxBytes={1500 * 1024}
+          active={Boolean(content.profile.hasCvEn)}
+          t={t}
+          onChanged={onChanged}
+          notify={notify}
+        />
+        <UploadField
+          label={t.adminCvFr}
+          path="/api/admin/profile/cv-fr"
+          accept="application/pdf"
+          maxBytes={1500 * 1024}
+          active={Boolean(content.profile.hasCvFr)}
+          t={t}
+          onChanged={onChanged}
+          notify={notify}
+        />
       </div>
     </form>
   );
 }
 
-function MessagesInbox({ t, lang, onChanged, notify }: {
-  t: UiText; lang: Lang; onChanged: () => void; notify: Notify;
+function MessagesInbox({
+  t,
+  lang,
+  onChanged,
+  notify,
+}: {
+  t: UiText;
+  lang: Lang;
+  onChanged: () => void;
+  notify: Notify;
 }) {
   const [messages, setMessages] = useState<AdminMessage[] | null>(null);
   const [error, setError] = useState('');
@@ -1019,9 +1349,16 @@ function MessagesInbox({ t, lang, onChanged, notify }: {
     }
   }, []);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+  }, [load]);
 
-  if (error) return <p role="alert" className="text-red-500">{error}</p>;
+  if (error)
+    return (
+      <p role="alert" className="text-red-500">
+        {error}
+      </p>
+    );
   if (!messages) return <SkeletonRows label={t.adminLoading} />;
   if (messages.length === 0) {
     return (
@@ -1044,12 +1381,21 @@ function MessagesInbox({ t, lang, onChanged, notify }: {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-3">
-        <input type="search" value={search} onChange={(e) => setSearch(e.target.value)}
-          placeholder={t.adminSearch} aria-label={t.adminSearch}
-          className={`${inputClass} max-w-xs`} />
+        <input
+          type="search"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder={t.adminSearch}
+          aria-label={t.adminSearch}
+          className={`${inputClass} max-w-xs`}
+        />
         <label className="flex min-h-11 items-center gap-2 font-semibold">
-          <input type="checkbox" className="h-5 w-5" checked={unreadOnly}
-            onChange={(e) => setUnreadOnly(e.target.checked)} />
+          <input
+            type="checkbox"
+            className="h-5 w-5"
+            checked={unreadOnly}
+            onChange={(e) => setUnreadOnly(e.target.checked)}
+          />
           {t.adminOnlyUnread}
         </label>
         <span className="font-mono text-sm text-faint">{visible.length}</span>
@@ -1059,49 +1405,57 @@ function MessagesInbox({ t, lang, onChanged, notify }: {
           {t.adminNoResults}
         </p>
       )}
-    <ul className="space-y-3">
-      {visible.map((m) => (
-        <li
-          key={m.id}
-          className={`rounded-xl border border-border bg-surface p-4 ${m.isRead ? 'opacity-75' : ''}`}
-        >
-          <div className="flex flex-wrap items-baseline gap-x-3">
-            <strong>{m.name}</strong>
-            <a href={`mailto:${m.email}`} className="text-accent-text">{m.email}</a>
-            <span className="text-sm text-muted">{dateFormat.format(new Date(m.createdAt))}</span>
-            {!m.isRead && (
-              <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-accent-ink">
-                {t.adminUnread}
-              </span>
-            )}
-          </div>
-          <p className="mt-2 whitespace-pre-wrap leading-relaxed">{m.message}</p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <a href={`mailto:${m.email}`} className={ghostBtn}>{t.adminReply}</a>
-            <button
-              type="button" className={ghostBtn}
-              onClick={async () => {
-                await apiSend(`/api/admin/messages/${m.id}/read`, 'PATCH', { isRead: !m.isRead });
-                load(); onChanged();
-              }}
-            >
-              {m.isRead ? t.adminMarkUnread : t.adminMarkRead}
-            </button>
-            <button
-              type="button" className={ghostBtn}
-              onClick={async () => {
-                if (!window.confirm(t.adminDeleteConfirm)) return;
-                await api(`/api/admin/messages/${m.id}`, { method: 'DELETE' });
-                notify(t.adminDeleted);
-                load(); onChanged();
-              }}
-            >
-              {t.adminDelete}
-            </button>
-          </div>
-        </li>
-      ))}
-    </ul>
+      <ul className="space-y-3">
+        {visible.map((m) => (
+          <li
+            key={m.id}
+            className={`rounded-xl border border-border bg-surface p-4 ${m.isRead ? 'opacity-75' : ''}`}
+          >
+            <div className="flex flex-wrap items-baseline gap-x-3">
+              <strong>{m.name}</strong>
+              <a href={`mailto:${m.email}`} className="text-accent-text">
+                {m.email}
+              </a>
+              <span className="text-sm text-muted">{dateFormat.format(new Date(m.createdAt))}</span>
+              {!m.isRead && (
+                <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-accent-ink">
+                  {t.adminUnread}
+                </span>
+              )}
+            </div>
+            <p className="mt-2 whitespace-pre-wrap leading-relaxed">{m.message}</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <a href={`mailto:${m.email}`} className={ghostBtn}>
+                {t.adminReply}
+              </a>
+              <button
+                type="button"
+                className={ghostBtn}
+                onClick={async () => {
+                  await apiSend(`/api/admin/messages/${m.id}/read`, 'PATCH', { isRead: !m.isRead });
+                  load();
+                  onChanged();
+                }}
+              >
+                {m.isRead ? t.adminMarkUnread : t.adminMarkRead}
+              </button>
+              <button
+                type="button"
+                className={ghostBtn}
+                onClick={async () => {
+                  if (!window.confirm(t.adminDeleteConfirm)) return;
+                  await api(`/api/admin/messages/${m.id}`, { method: 'DELETE' });
+                  notify(t.adminDeleted);
+                  load();
+                  onChanged();
+                }}
+              >
+                {t.adminDelete}
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -1135,7 +1489,9 @@ export default function Admin({ lang }: { lang: Lang }) {
   const [passwordNote, setPasswordNote] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [dirty, setDirty] = useState(false);
-  const [toasts, setToasts] = useState<{ id: number; message: string; kind: 'success' | 'error' }[]>([]);
+  const [toasts, setToasts] = useState<
+    { id: number; message: string; kind: 'success' | 'error' }[]
+  >([]);
   const [recent, setRecent] = useState<AdminMessage[]>([]);
 
   const notify = useCallback<Notify>((message, kind = 'success') => {
@@ -1147,7 +1503,9 @@ export default function Admin({ lang }: { lang: Lang }) {
   // Warn before closing/reloading with unsaved edits.
   useEffect(() => {
     if (!dirty) return;
-    const onBeforeUnload = (e: BeforeUnloadEvent) => { e.preventDefault(); };
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+    };
     window.addEventListener('beforeunload', onBeforeUnload);
     return () => window.removeEventListener('beforeunload', onBeforeUnload);
   }, [dirty]);
@@ -1172,13 +1530,17 @@ export default function Admin({ lang }: { lang: Lang }) {
 
   useEffect(() => {
     api('/api/auth/me')
-      .then(async () => { setSignedIn(true); await loadAll(); })
+      .then(async () => {
+        setSignedIn(true);
+        await loadAll();
+      })
       .catch(() => setSignedIn(false));
   }, [loadAll]);
 
   async function login(e: React.FormEvent) {
     e.preventDefault();
-    setBusy(true); setLoginError('');
+    setBusy(true);
+    setLoginError('');
     try {
       await apiSend('/api/auth/login', 'POST', { email, password });
       setSignedIn(true);
@@ -1219,23 +1581,42 @@ export default function Admin({ lang }: { lang: Lang }) {
           </div>
           <form onSubmit={login} className="space-y-4 px-7 py-7">
             <Field label={t.adminEmail}>
-              <input className={inputClass} type="email" autoComplete="username"
-                value={email} onChange={(e) => setEmail(e.target.value)} required />
+              <input
+                className={inputClass}
+                type="email"
+                autoComplete="username"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
             </Field>
             <Field label={t.adminPassword}>
               <span className="relative block">
-                <input className={`${inputClass} pr-24`} type={showPassword ? 'text' : 'password'}
+                <input
+                  className={`${inputClass} pr-24`}
+                  type={showPassword ? 'text' : 'password'}
                   autoComplete="current-password"
-                  value={password} onChange={(e) => setPassword(e.target.value)} required />
-                <button type="button"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                />
+                <button
+                  type="button"
                   aria-label={showPassword ? t.adminHidePassword : t.adminShowPassword}
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-1 top-1/2 min-h-9 -translate-y-1/2 rounded-lg px-3 text-sm font-semibold text-accent-text hover:bg-surface-2">
-                  {showPassword ? t.adminHidePassword.split(' ')[0] : t.adminShowPassword.split(' ')[0]}
+                  className="absolute right-1 top-1/2 min-h-9 -translate-y-1/2 rounded-lg px-3 text-sm font-semibold text-accent-text hover:bg-surface-2"
+                >
+                  {showPassword
+                    ? t.adminHidePassword.split(' ')[0]
+                    : t.adminShowPassword.split(' ')[0]}
                 </button>
               </span>
             </Field>
-            {loginError && <p role="alert" className="text-red-400">{loginError}</p>}
+            {loginError && (
+              <p role="alert" className="text-red-400">
+                {loginError}
+              </p>
+            )}
             <button type="submit" disabled={busy} className={`${btnClass} w-full justify-center`}>
               {busy ? t.adminSigningIn : t.adminSignIn}
             </button>
@@ -1262,13 +1643,22 @@ export default function Admin({ lang }: { lang: Lang }) {
         <aside className="on-navy h-fit min-w-0 max-w-full rounded-[1.5rem] border border-border p-4 lg:sticky lg:top-24">
           <div className="px-2">
             <Logo className="text-lg" />
-            <span className="mt-1.5 block truncate text-sm font-semibold text-muted">{t.adminTitle}</span>
-            {dirty && <span className="block text-xs font-semibold text-accent-text">{t.adminUnsaved}</span>}
+            <span className="mt-1.5 block truncate text-sm font-semibold text-muted">
+              {t.adminTitle}
+            </span>
+            {dirty && (
+              <span className="block text-xs font-semibold text-accent-text">{t.adminUnsaved}</span>
+            )}
           </div>
-          <nav className="mt-4 flex max-w-full gap-1 overflow-x-auto overscroll-x-contain pb-1 lg:flex-col lg:overflow-visible lg:pb-0" aria-label={t.adminTitle}>
+          <nav
+            className="mt-4 flex max-w-full gap-1 overflow-x-auto overscroll-x-contain pb-1 lg:flex-col lg:overflow-visible lg:pb-0"
+            aria-label={t.adminTitle}
+          >
             {tabs.map((item) => (
               <button
-                key={item.id} type="button" onClick={() => goTab(item.id)}
+                key={item.id}
+                type="button"
+                onClick={() => goTab(item.id)}
                 aria-current={tab === item.id ? 'page' : undefined}
                 className={`flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-4 font-semibold transition-colors duration-200 ${
                   tab === item.id
@@ -1289,7 +1679,11 @@ export default function Admin({ lang }: { lang: Lang }) {
             <a href="/" className={`${ghostBtn} flex-1 justify-center lg:justify-start`}>
               {t.adminBackToSite}
             </a>
-            <button type="button" onClick={logout} className={`${ghostBtn} flex-1 justify-center lg:justify-start`}>
+            <button
+              type="button"
+              onClick={logout}
+              className={`${ghostBtn} flex-1 justify-center lg:justify-start`}
+            >
               {t.adminSignOut}
             </button>
           </div>
@@ -1301,131 +1695,186 @@ export default function Admin({ lang }: { lang: Lang }) {
           </h1>
           {!content && <SkeletonRows label={t.adminLoading} />}
 
-      {content && tab === 'overview' && overview && (
-        <div className="space-y-6">
-          <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {([
-              [t.adminProjects, overview.projects, 'projects'],
-              [t.adminExperience, overview.experience, 'experience'],
-              [t.adminSkills, overview.skills, 'skills'],
-              [t.adminCerts, overview.certifications, 'certifications'],
-              [t.adminTotalMessages, overview.messages, 'messages'],
-              [t.adminUnread, overview.unreadMessages, 'messages'],
-            ] as [string, number, Tab][]).map(([label, value, target]) => (
-              <button key={label} type="button" onClick={() => goTab(target)}
-                className="min-w-0 max-w-full rounded-2xl border border-border bg-surface p-5 text-left shadow-[var(--shadow)] transition-all duration-200 hover:-translate-y-0.5 hover:border-accent">
-                <span className="block font-display text-4xl font-bold text-accent-text">{value}</span>
-                <span className="mt-1 block text-muted">{label}</span>
-              </button>
-            ))}
-          </div>
+          {content && tab === 'overview' && overview && (
+            <div className="space-y-6">
+              <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {(
+                  [
+                    [t.adminProjects, overview.projects, 'projects'],
+                    [t.adminExperience, overview.experience, 'experience'],
+                    [t.adminSkills, overview.skills, 'skills'],
+                    [t.adminCerts, overview.certifications, 'certifications'],
+                    [t.adminTotalMessages, overview.messages, 'messages'],
+                    [t.adminUnread, overview.unreadMessages, 'messages'],
+                  ] as [string, number, Tab][]
+                ).map(([label, value, target]) => (
+                  <button
+                    key={label}
+                    type="button"
+                    onClick={() => goTab(target)}
+                    className="min-w-0 max-w-full rounded-2xl border border-border bg-surface p-5 text-left shadow-[var(--shadow)] transition-all duration-200 hover:-translate-y-0.5 hover:border-accent"
+                  >
+                    <span className="block font-display text-4xl font-bold text-accent-text">
+                      {value}
+                    </span>
+                    <span className="mt-1 block text-muted">{label}</span>
+                  </button>
+                ))}
+              </div>
 
-          <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-2">
-            <div className="min-w-0 max-w-full rounded-2xl border border-border bg-surface p-5">
-              <h2 className="font-display text-xl font-semibold">{t.adminQuickActions}</h2>
-              <div className="mt-4 flex flex-wrap gap-2">
-                <button type="button" className={btnClass} onClick={() => goTab('projects')}>
-                  + {t.adminProjects}
-                </button>
-                <button type="button" className={ghostBtn} onClick={() => goTab('certifications')}>
-                  + {t.adminCerts}
-                </button>
-                <button type="button" className={ghostBtn} onClick={() => goTab('profile')}>
-                  {t.adminProfile}
-                </button>
+              <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-2">
+                <div className="min-w-0 max-w-full rounded-2xl border border-border bg-surface p-5">
+                  <h2 className="font-display text-xl font-semibold">{t.adminQuickActions}</h2>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    <button type="button" className={btnClass} onClick={() => goTab('projects')}>
+                      + {t.adminProjects}
+                    </button>
+                    <button
+                      type="button"
+                      className={ghostBtn}
+                      onClick={() => goTab('certifications')}
+                    >
+                      + {t.adminCerts}
+                    </button>
+                    <button type="button" className={ghostBtn} onClick={() => goTab('profile')}>
+                      {t.adminProfile}
+                    </button>
+                  </div>
+                </div>
+                <div className="min-w-0 max-w-full rounded-2xl border border-border bg-surface p-5">
+                  <h2 className="font-display text-xl font-semibold">{t.adminRecentMessages}</h2>
+                  {recent.length === 0 ? (
+                    <p className="mt-3 text-muted">{t.adminNoMessages}</p>
+                  ) : (
+                    <ul className="mt-3 divide-y divide-border">
+                      {recent.map((m) => (
+                        <li key={m.id} className="py-3">
+                          <button
+                            type="button"
+                            onClick={() => goTab('messages')}
+                            className="block w-full text-left"
+                          >
+                            <span className="flex flex-wrap items-baseline gap-x-2">
+                              <strong>{m.name}</strong>
+                              {!m.isRead && (
+                                <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-accent-ink">
+                                  {t.adminUnread}
+                                </span>
+                              )}
+                            </span>
+                            <span className="mt-0.5 block truncate text-sm text-muted">
+                              {m.message}
+                            </span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
               </div>
             </div>
-            <div className="min-w-0 max-w-full rounded-2xl border border-border bg-surface p-5">
-              <h2 className="font-display text-xl font-semibold">{t.adminRecentMessages}</h2>
-              {recent.length === 0 ? (
-                <p className="mt-3 text-muted">{t.adminNoMessages}</p>
-              ) : (
-                <ul className="mt-3 divide-y divide-border">
-                  {recent.map((m) => (
-                    <li key={m.id} className="py-3">
-                      <button type="button" onClick={() => goTab('messages')} className="block w-full text-left">
-                        <span className="flex flex-wrap items-baseline gap-x-2">
-                          <strong>{m.name}</strong>
-                          {!m.isRead && (
-                            <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-accent-ink">
-                              {t.adminUnread}
-                            </span>
-                          )}
-                        </span>
-                        <span className="mt-0.5 block truncate text-sm text-muted">{m.message}</span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
+          )}
 
-      {content && (tab === 'projects' || tab === 'experience' || tab === 'skills' || tab === 'certifications') && (
-        <EntityEditor
-          key={tab}
-          entity={tab}
-          records={content[tab] as unknown as RecordData[]}
-          t={t}
-          onChanged={loadAll}
-          notify={notify}
-          onDirtyChange={setDirty}
-        />
-      )}
+          {content &&
+            (tab === 'projects' ||
+              tab === 'experience' ||
+              tab === 'skills' ||
+              tab === 'certifications') && (
+              <EntityEditor
+                key={tab}
+                entity={tab}
+                records={content[tab] as unknown as RecordData[]}
+                t={t}
+                onChanged={loadAll}
+                notify={notify}
+                onDirtyChange={setDirty}
+              />
+            )}
 
-      {content && tab === 'profile' && (
-        <ProfileEditor content={content} t={t} lang={lang} onChanged={loadAll} notify={notify} onDirtyChange={setDirty} />
-      )}
+          {content && tab === 'profile' && (
+            <ProfileEditor
+              content={content}
+              t={t}
+              lang={lang}
+              onChanged={loadAll}
+              notify={notify}
+              onDirtyChange={setDirty}
+            />
+          )}
 
-      {tab === 'messages' && <MessagesInbox t={t} lang={lang} onChanged={loadAll} notify={notify} />}
+          {tab === 'messages' && (
+            <MessagesInbox t={t} lang={lang} onChanged={loadAll} notify={notify} />
+          )}
 
-      {tab === 'password' && (
-        <form
-          className="min-w-0 max-w-md space-y-4 rounded-2xl border border-border bg-surface p-5 sm:p-6"
-          onSubmit={async (e) => {
-            e.preventDefault();
-            setPasswordNote('');
-            if (newPassword.length < 10) {
-              setPasswordNote(t.adminPasswordTooShort);
-              return;
-            }
-            try {
-              await apiSend('/api/auth/change-password', 'POST', { currentPassword, newPassword });
-              setPasswordNote(t.adminPasswordChanged);
-              notify(t.adminPasswordChanged);
-              setCurrentPassword(''); setNewPassword('');
-            } catch (err) {
-              const message = err instanceof Error ? err.message : 'Error';
-              setPasswordNote(message);
-              notify(message, 'error');
-            }
-          }}
-        >
-          <Field label={t.adminCurrentPassword}>
-            <input className={inputClass} type="password" autoComplete="current-password"
-              value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} required />
-          </Field>
-          <Field label={t.adminNewPassword}>
-            <input className={inputClass} type="password" autoComplete="new-password"
-              value={newPassword} onChange={(e) => setNewPassword(e.target.value)} required />
-          </Field>
-          {passwordNote && <p role="status">{passwordNote}</p>}
-          <button type="submit" className={btnClass}>{t.adminChangePassword}</button>
-        </form>
-      )}
+          {tab === 'password' && (
+            <form
+              className="min-w-0 max-w-md space-y-4 rounded-2xl border border-border bg-surface p-5 sm:p-6"
+              onSubmit={async (e) => {
+                e.preventDefault();
+                setPasswordNote('');
+                if (newPassword.length < 10) {
+                  setPasswordNote(t.adminPasswordTooShort);
+                  return;
+                }
+                try {
+                  await apiSend('/api/auth/change-password', 'POST', {
+                    currentPassword,
+                    newPassword,
+                  });
+                  setPasswordNote(t.adminPasswordChanged);
+                  notify(t.adminPasswordChanged);
+                  setCurrentPassword('');
+                  setNewPassword('');
+                } catch (err) {
+                  const message = err instanceof Error ? err.message : 'Error';
+                  setPasswordNote(message);
+                  notify(message, 'error');
+                }
+              }}
+            >
+              <Field label={t.adminCurrentPassword}>
+                <input
+                  className={inputClass}
+                  type="password"
+                  autoComplete="current-password"
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  required
+                />
+              </Field>
+              <Field label={t.adminNewPassword}>
+                <input
+                  className={inputClass}
+                  type="password"
+                  autoComplete="new-password"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  required
+                />
+              </Field>
+              {passwordNote && <p role="status">{passwordNote}</p>}
+              <button type="submit" className={btnClass}>
+                {t.adminChangePassword}
+              </button>
+            </form>
+          )}
         </section>
       </div>
 
-      <div aria-live="polite" className="fixed bottom-5 right-5 z-50 flex w-[min(22rem,calc(100vw-2.5rem))] flex-col gap-2">
+      <div
+        aria-live="polite"
+        className="fixed bottom-5 right-5 z-50 flex w-[min(22rem,calc(100vw-2.5rem))] flex-col gap-2"
+      >
         {toasts.map((toast) => (
-          <p key={toast.id} role={toast.kind === 'error' ? 'alert' : 'status'}
+          <p
+            key={toast.id}
+            role={toast.kind === 'error' ? 'alert' : 'status'}
             className={`rounded-xl border px-4 py-3 font-semibold shadow-[var(--shadow)] ${
               toast.kind === 'error'
                 ? 'border-red-500 bg-surface text-red-500'
                 : 'border-accent bg-surface text-accent-text'
-            }`}>
+            }`}
+          >
             {toast.message}
           </p>
         ))}

@@ -11,7 +11,8 @@ import { IssuerMedallion } from './icons';
 // Clicking a card opens an accessible lightbox. Records without an
 // image fall back to the issuer medallion — never a fake picture.
 export default function Certifications({
-  certifications, lang,
+  certifications,
+  lang,
 }: {
   certifications: Certification[];
   lang: Lang;
@@ -68,9 +69,12 @@ export default function Certifications({
     triggerRef.current?.focus();
   }, []);
 
-  const step = useCallback((dir: 1 | -1) => {
-    setOpenIndex((i) => (i === null ? i : (i + dir + withImages.length) % withImages.length));
-  }, [withImages.length]);
+  const step = useCallback(
+    (dir: 1 | -1) => {
+      setOpenIndex((i) => (i === null ? i : (i + dir + withImages.length) % withImages.length));
+    },
+    [withImages.length]
+  );
 
   useEffect(() => {
     if (!current) return;
@@ -89,9 +93,11 @@ export default function Certifications({
         const first = focusables[0];
         const last = focusables[focusables.length - 1];
         if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault(); last.focus();
+          e.preventDefault();
+          last.focus();
         } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault(); first.focus();
+          e.preventDefault();
+          first.focus();
         }
       }
     };
@@ -120,7 +126,10 @@ export default function Certifications({
           <button
             type="button"
             aria-label={t.previousCertificate}
-            onClick={() => { pauseThenResume(); scrollByCard(-1); }}
+            onClick={() => {
+              pauseThenResume();
+              scrollByCard(-1);
+            }}
             className="grid h-11 w-11 place-items-center rounded-full border border-border-strong bg-surface text-lg transition-colors duration-200 hover:border-accent hover:text-accent-text"
           >
             ←
@@ -128,84 +137,92 @@ export default function Certifications({
           <button
             type="button"
             aria-label={t.nextCertificate}
-            onClick={() => { pauseThenResume(); scrollByCard(1); }}
+            onClick={() => {
+              pauseThenResume();
+              scrollByCard(1);
+            }}
             className="grid h-11 w-11 place-items-center rounded-full border border-border-strong bg-surface text-lg transition-colors duration-200 hover:border-accent hover:text-accent-text"
           >
             →
           </button>
         </div>
-      <ul
-        ref={trackRef}
-        data-certificate-track="true"
-        onScroll={(e) => {
-          const track = e.currentTarget;
-          const card = track.querySelector<HTMLElement>('[data-cert-item]');
-          if (card) setActive(Math.round(track.scrollLeft / (card.offsetWidth + 20)));
-        }}
-        className="no-scrollbar flex max-w-full snap-x snap-mandatory gap-5 overflow-x-auto overscroll-x-contain scroll-smooth pb-2"
-      >
-        {certifications.map((c) => {
-          const title = pick(c.name, lang);
-          const imageIndex = c.imageUrl ? withImages.indexOf(c) : -1;
-          const card = (
-            <>
-              {c.imageUrl ? (
-                <img
-                  src={c.imageUrl}
-                  alt={`${t.certificateAlt}: ${title} — ${c.issuer}`}
-                  loading="lazy"
-                  className="aspect-[4/3] w-full border-b border-border bg-white object-contain"
-                />
-              ) : (
-                <span className="grid aspect-[4/3] w-full place-items-center border-b border-border bg-surface">
-                  <IssuerMedallion issuer={c.issuer} className="h-20 w-20 text-accent-text" />
+        <ul
+          ref={trackRef}
+          data-certificate-track="true"
+          onScroll={(e) => {
+            const track = e.currentTarget;
+            const card = track.querySelector<HTMLElement>('[data-cert-item]');
+            if (card) setActive(Math.round(track.scrollLeft / (card.offsetWidth + 20)));
+          }}
+          className="no-scrollbar flex max-w-full snap-x snap-mandatory gap-5 overflow-x-auto overscroll-x-contain scroll-smooth pb-2"
+        >
+          {certifications.map((c) => {
+            const title = pick(c.name, lang);
+            const imageIndex = c.imageUrl ? withImages.indexOf(c) : -1;
+            const card = (
+              <>
+                {c.imageUrl ? (
+                  <img
+                    src={c.imageUrl}
+                    alt={`${t.certificateAlt}: ${title} — ${c.issuer}`}
+                    loading="lazy"
+                    className="aspect-[4/3] w-full border-b border-border bg-white object-contain"
+                  />
+                ) : (
+                  <span className="grid aspect-[4/3] w-full place-items-center border-b border-border bg-surface">
+                    <IssuerMedallion issuer={c.issuer} className="h-20 w-20 text-accent-text" />
+                  </span>
+                )}
+                <span className="block p-4">
+                  <span className="block break-words font-display font-semibold leading-snug">
+                    {title}
+                  </span>
+                  <span className="mt-1.5 flex flex-wrap gap-x-3 font-mono text-xs uppercase tracking-wider">
+                    <span className="min-w-0 break-words font-medium text-accent-text">
+                      {c.issuer}
+                    </span>
+                    {pick(c.date, lang) && <span className="text-faint">{pick(c.date, lang)}</span>}
+                  </span>
                 </span>
-              )}
-              <span className="block p-4">
-                <span className="block break-words font-display font-semibold leading-snug">{title}</span>
-                <span className="mt-1.5 flex flex-wrap gap-x-3 font-mono text-xs uppercase tracking-wider">
-                  <span className="min-w-0 break-words font-medium text-accent-text">{c.issuer}</span>
-                  {pick(c.date, lang) && <span className="text-faint">{pick(c.date, lang)}</span>}
-                </span>
-              </span>
-            </>
-          );
-          return (
-            <li
-              key={`${pick(c.name, 'en')}-${c.sort}`}
-              data-cert-item="true"
-              className="w-[85%] min-w-0 shrink-0 snap-start sm:w-[calc(50%-0.625rem)] lg:w-[calc(33.333%-0.875rem)]"
-            >
-              {c.imageUrl ? (
-                <button
-                  type="button"
-                  data-certificate-card={pick(c.name, 'en')}
-                  aria-haspopup="dialog"
-                  aria-label={`${t.viewCertificate}: ${title}`}
-                  onClick={(e) => {
-                    triggerRef.current = e.currentTarget;
-                    setOpenIndex(imageIndex);
-                  }}
-                  className="block h-full w-full min-w-0 max-w-full overflow-hidden rounded-2xl border border-border bg-surface text-left shadow-[var(--shadow)] transition-all duration-200 hover:-translate-y-0.5 hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                >
-                  {card}
-                </button>
-              ) : (
-                <div className="h-full min-w-0 max-w-full overflow-hidden rounded-2xl border border-border bg-surface">
-                  {card}
-                </div>
-              )}
-            </li>
-          );
-        })}
-      </ul>
+              </>
+            );
+            return (
+              <li
+                key={`${pick(c.name, 'en')}-${c.sort}`}
+                data-cert-item="true"
+                className="w-[85%] min-w-0 shrink-0 snap-start sm:w-[calc(50%-0.625rem)] lg:w-[calc(33.333%-0.875rem)]"
+              >
+                {c.imageUrl ? (
+                  <button
+                    type="button"
+                    data-certificate-card={pick(c.name, 'en')}
+                    aria-haspopup="dialog"
+                    aria-label={`${t.viewCertificate}: ${title}`}
+                    onClick={(e) => {
+                      triggerRef.current = e.currentTarget;
+                      setOpenIndex(imageIndex);
+                    }}
+                    className="block h-full w-full min-w-0 max-w-full overflow-hidden rounded-2xl border border-border bg-surface text-left shadow-[var(--shadow)] transition-all duration-200 hover:-translate-y-0.5 hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  >
+                    {card}
+                  </button>
+                ) : (
+                  <div className="h-full min-w-0 max-w-full overflow-hidden rounded-2xl border border-border bg-surface">
+                    {card}
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
         <div className="mt-2 flex justify-center gap-1.5" aria-hidden="true">
           {certifications.map((c, i) => (
             <span
               key={`${pick(c.name, 'en')}-dot`}
               className={`h-1.5 rounded-full transition-all duration-300 ${
                 i === Math.min(active, certifications.length - 1)
-                  ? 'w-6 bg-accent' : 'w-1.5 bg-border-strong'
+                  ? 'w-6 bg-accent'
+                  : 'w-1.5 bg-border-strong'
               }`}
             />
           ))}
@@ -213,10 +230,7 @@ export default function Certifications({
       </div>
 
       {current && (
-        <div
-          className="fixed inset-0 z-50 grid place-items-center bg-black/80 p-4"
-          onClick={close}
-        >
+        <div className="fixed inset-0 z-50 grid place-items-center bg-black/80 p-4" onClick={close}>
           <div
             id="certificate-lightbox"
             role="dialog"
@@ -231,7 +245,9 @@ export default function Certifications({
                   {pick(current.name, lang)}
                 </p>
                 <p className="mt-1 flex flex-wrap gap-x-3 font-mono text-xs uppercase tracking-wider">
-                  <span className="min-w-0 break-words font-medium text-accent-text">{current.issuer}</span>
+                  <span className="min-w-0 break-words font-medium text-accent-text">
+                    {current.issuer}
+                  </span>
                   {pick(current.date, lang) && (
                     <span className="text-faint">{pick(current.date, lang)}</span>
                   )}

@@ -4,9 +4,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { renderToString } from 'react-dom/server';
 import { ui } from '../src/i18n';
-import {
-  fallbackContent, normalizeContent, pick, whatsappLink,
-} from '../src/lib/content';
+import { fallbackContent, normalizeContent, pick, whatsappLink } from '../src/lib/content';
 import Header from '../src/components/Header';
 import ProjectCard from '../src/components/ProjectCard';
 import { SkillIcon } from '../src/components/icons';
@@ -19,7 +17,8 @@ beforeAll(async () => {
   // Minimal browser stubs so App can server-render.
   (globalThis as any).window = { location: { pathname: '/' } };
   (globalThis as any).localStorage = {
-    getItem: () => null, setItem: () => {},
+    getItem: () => null,
+    setItem: () => {},
   };
   App = (await import('../src/App')).default;
 });
@@ -73,7 +72,17 @@ describe('seed content correctness', () => {
 
   it('no banned skill claims, C++ present', () => {
     const all = fallbackContent.skills.flatMap((s) => s.items);
-    for (const banned of ['Flask', 'TypeScript', 'PostgreSQL', 'Tailwind CSS', 'Redux', 'Bootstrap', 'AWS', 'PythonAnywhere', 'Stripe']) {
+    for (const banned of [
+      'Flask',
+      'TypeScript',
+      'PostgreSQL',
+      'Tailwind CSS',
+      'Redux',
+      'Bootstrap',
+      'AWS',
+      'PythonAnywhere',
+      'Stripe',
+    ]) {
       expect(all).not.toContain(banned);
     }
     expect(all).toContain('C++');
@@ -132,7 +141,11 @@ describe('safety net', () => {
 
   it('javascript: URLs from the API are stripped', () => {
     const repaired = normalizeContent(
-      { projects: [{ name: 'Evil', liveUrl: 'javascript:alert(1)', codeUrl: 'https://github.com/x/y' }] },
+      {
+        projects: [
+          { name: 'Evil', liveUrl: 'javascript:alert(1)', codeUrl: 'https://github.com/x/y' },
+        ],
+      },
       fallbackContent
     );
     expect(repaired.projects[0].liveUrl).toBe('');
@@ -154,9 +167,7 @@ describe('rendered structure', () => {
   });
 
   it('project card shows screenshot, stack and both links in DE', () => {
-    const html = renderToString(
-      <ProjectCard project={fallbackContent.projects[0]} lang="de" />
-    );
+    const html = renderToString(<ProjectCard project={fallbackContent.projects[0]} lang="de" />);
     expect(html).toContain('/projects/sayara.jpg');
     expect(html).toContain('Live-Demo');
     expect(html).toContain('https://sayara-car-rental-saas.vercel.app');
@@ -204,7 +215,7 @@ describe('design system', () => {
     const { readFileSync } = await import('node:fs');
     const css = readFileSync(new URL('../src/index.css', import.meta.url), 'utf8');
     expect(css).toContain('--bg: #0a1628');
-    expect(css).toContain('[data-theme="light"]');
+    expect(css).toContain("[data-theme='light']");
     expect(css).toContain('@fontsource/space-grotesk');
     expect(css).toContain('@fontsource/inter');
     expect(css).toContain('@fontsource/jetbrains-mono');
@@ -221,7 +232,7 @@ describe('v5 review fixes (Adnane screenshot notes)', () => {
     const html = renderToString(<App />);
     // hero tagline (1) + contact location (1) + OFPPT-ISTA Tinghir in
     // About and Education (2) + TRAVAUX DIVERS MZAOUROU, Tinghir (1)
-    // + Lycée Moulay Abdallah Ben Hssain, Tinghir (1, v12).
+    // + Lycée Moulay Abdallah Ben Hssain, Tinghir (1).
     // Portrait chip, fact strip, about signature and footer no longer repeat it.
     expect(html.match(/Tinghir/g)).toHaveLength(6);
     expect(html).toContain('Based in Tinghir, Morocco');
@@ -261,10 +272,18 @@ describe('v5 review fixes (Adnane screenshot notes)', () => {
   it('skill icons are real coloured brand marks (simple-icons)', () => {
     const html = renderToString(<App />);
     const expected: Record<string, string> = {
-      JavaScript: '#F7DF1E', HTML5: '#E34F26', CSS3: '#1572B6',
-      PHP: '#777BB4', Python: '#3776AB', 'C++': '#00599C',
-      React: '#61DAFB', 'Node.js': '#5FA04E', Laravel: '#FF2D20',
-      MySQL: '#4479A1', MongoDB: '#47A248', Git: '#F05032',
+      JavaScript: '#F7DF1E',
+      HTML5: '#E34F26',
+      CSS3: '#1572B6',
+      PHP: '#777BB4',
+      Python: '#3776AB',
+      'C++': '#00599C',
+      React: '#61DAFB',
+      'Node.js': '#5FA04E',
+      Laravel: '#FF2D20',
+      MySQL: '#4479A1',
+      MongoDB: '#47A248',
+      Git: '#F05032',
     };
     for (const [name, color] of Object.entries(expected)) {
       expect(html).toContain(`data-skill-icon="${name}" data-brand-color="${color}"`);
@@ -320,7 +339,7 @@ describe('admin auto-translation UI strings', () => {
   });
 });
 
-describe('v11 logo and DTS title', () => {
+describe('logo and DTS title', () => {
   it('<MrAdnane /> wordmark replaces the tile logo in header and footer', () => {
     const html = renderToString(<App />);
     // Header + footer both render the wordmark component.
@@ -334,26 +353,24 @@ describe('v11 logo and DTS title', () => {
   it('DTS is expanded before the abbreviation in EN, FR and DE', () => {
     const title = fallbackContent.education[0].title;
     expect(pick(title, 'en')).toBe(
-      'Specialized Technician Diploma (DTS) in Digital Development — Web Full Stack',
+      'Specialized Technician Diploma (DTS) in Digital Development — Web Full Stack'
     );
     expect(pick(title, 'fr')).toBe(
-      'Diplôme de Technicien Spécialisé (DTS) en Développement Digital — Web Full Stack',
+      'Diplôme de Technicien Spécialisé (DTS) en Développement Digital — Web Full Stack'
     );
     expect(pick(title, 'de')).toContain('(DTS)');
     expect(pick(title, 'de').indexOf('DTS')).toBeGreaterThan(10);
   });
 });
 
-describe('v12 bac school and automatic skill logos', () => {
+describe('bac school and automatic skill logos', () => {
   it('baccalaureate place is Lycée Moulay Abdallah Ben Hssain, Tinghir', () => {
-    const bac = fallbackContent.education.find(
-      (e) => pick(e.title, 'en').includes('Baccalaureate'),
+    const bac = fallbackContent.education.find((e) =>
+      pick(e.title, 'en').includes('Baccalaureate')
     );
     expect(bac).toBeTruthy();
     for (const lang of ['en', 'fr', 'de'] as Lang[]) {
-      expect(pick(bac!.place, lang)).toBe(
-        'Lycée Moulay Abdallah Ben Hssain, Tinghir',
-      );
+      expect(pick(bac!.place, lang)).toBe('Lycée Moulay Abdallah Ben Hssain, Tinghir');
     }
     const html = renderToString(<App />);
     expect(html).toContain('Lycée Moulay Abdallah Ben Hssain, Tinghir');
@@ -361,14 +378,24 @@ describe('v12 bac school and automatic skill logos', () => {
 
   it('curated aliases resolve to simple-icons slugs', () => {
     const expected: Record<string, string> = {
-      'Node.js': 'nodedotjs', 'C++': 'cplusplus', 'C#': 'csharp',
-      '.NET': 'dotnet', 'Vue.js': 'vuedotjs', 'Next.js': 'nextdotjs',
-      'Tailwind CSS': 'tailwindcss', PostgreSQL: 'postgresql',
-      TypeScript: 'typescript', Docker: 'docker',
-      'Spring Boot': 'springboot', 'React Native': 'react',
-      AWS: 'amazonwebservices', 'Google Cloud': 'googlecloud',
-      'GitHub Actions': 'githubactions', 'Three.js': 'threedotjs',
-      '  docker  ': 'docker', TYPESCRIPT: 'typescript',
+      'Node.js': 'nodedotjs',
+      'C++': 'cplusplus',
+      'C#': 'csharp',
+      '.NET': 'dotnet',
+      'Vue.js': 'vuedotjs',
+      'Next.js': 'nextdotjs',
+      'Tailwind CSS': 'tailwindcss',
+      PostgreSQL: 'postgresql',
+      TypeScript: 'typescript',
+      Docker: 'docker',
+      'Spring Boot': 'springboot',
+      'React Native': 'react',
+      AWS: 'amazonwebservices',
+      'Google Cloud': 'googlecloud',
+      'GitHub Actions': 'githubactions',
+      'Three.js': 'threedotjs',
+      '  docker  ': 'docker',
+      TYPESCRIPT: 'typescript',
     };
     for (const [name, slug] of Object.entries(expected)) {
       expect(resolveSkillIconSlug(name), name).toBe(slug);
@@ -408,12 +435,16 @@ describe('v12 bac school and automatic skill logos', () => {
   });
 });
 
-describe('v13 accent presets and image uploads', () => {
+describe('accent presets and image uploads', () => {
   it('curated presets include navy-amber default and Lovable-like green', async () => {
     const { ACCENT_PRESETS, DEFAULT_ACCENT, isAccentId } = await import('../src/lib/accents');
     expect(DEFAULT_ACCENT).toBe('navy-amber');
     expect(ACCENT_PRESETS.map((p) => p.id)).toEqual([
-      'navy-amber', 'green-emerald', 'teal-cyan', 'violet', 'burgundy-rose',
+      'navy-amber',
+      'green-emerald',
+      'teal-cyan',
+      'violet',
+      'burgundy-rose',
     ]);
     for (const preset of ACCENT_PRESETS) {
       expect(preset.identity).toMatch(/^#[0-9a-f]{6}$/);
@@ -431,7 +462,7 @@ describe('v13 accent presets and image uploads', () => {
     const fs = await import('node:fs');
     const css = fs.readFileSync('src/index.css', 'utf8');
     for (const id of ['green-emerald', 'teal-cyan', 'violet', 'burgundy-rose']) {
-      expect(css).toContain(`data-accent="${id}"`);
+      expect(css).toContain(`data-accent='${id}'`);
     }
     expect(css).toContain('--identity: #052e22');
     expect(css).toContain('background-color: var(--identity)');
@@ -502,7 +533,6 @@ describe('v14 compact hero and Home nav', () => {
     expect(css).toContain('#home {\n  scroll-margin-top: 0;\n}');
   });
 });
-
 
 describe('v15 mobile horizontal overflow fix', () => {
   it('hero cannot be widened by the availability pill, name or portrait', () => {

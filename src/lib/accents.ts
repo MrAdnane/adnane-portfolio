@@ -63,5 +63,9 @@ export function isAccentId(value: unknown): value is string {
 export function applyAccent(id: string): void {
   const safe = isAccentId(id) ? id : DEFAULT_ACCENT;
   document.documentElement.dataset.accent = safe;
-  try { localStorage.setItem('adnane-accent', safe); } catch { /* ignore */ }
+  try {
+    localStorage.setItem('adnane-accent', safe);
+  } catch {
+    /* ignore */
+  }
 }

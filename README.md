@@ -1,297 +1,227 @@
-# Adnane Mouloudi — Full-Stack Portfolio
+# Adnane Mouloudi — Portfolio
 
-A complete portfolio web app, not just a front end: public site in
-English, French and German, a real admin dashboard with sign-in, and
-a contact form whose messages land in the dashboard inbox.
+My personal portfolio, built as a small full-stack app rather than a
+static page: the public site, an admin dashboard I use to edit the
+content, and a contact form whose messages land in that dashboard.
 
-**Project stack:** React + Vite + TypeScript + Tailwind CSS on the
-front, Node.js + Express API, PostgreSQL database, JWT auth with
-bcrypt-hashed passwords, Vitest tests. That is this app's stack, not
-a skills claim: the Skills section lists only what I studied at
-OFPPT-ISTA Tinghir (HTML, CSS, JavaScript, React, Node.js, Express,
-PHP, Laravel, Python, MySQL, MongoDB), plus C++ with Abu-Hadhoud. One Vercel project serves
-both the site and the `/api` functions; the database is Neon Postgres.
+**Live:** https://adnane-mld-portfolio.vercel.app
 
-## What it does
+![Portfolio home page](docs/screenshot.png)
 
-Public site:
+The site is in English, French and German, dark by default with a
+light theme. It presents three projects — Sayara (car-rental SaaS),
+Vera (e-commerce) and INJAZ (focus timer) — each with a screenshot, a
+short case study and working live/code links, plus skills,
+experience, education, languages and my certificates.
 
-- Hero with name, headline, availability, portrait, View Projects /
-  Contact / Download CV (CV language follows the site language;
-  German visitors get the English CV)
-- Sayara, Vera and INJAZ with real screenshots, case studies
-  (problem, what I built, main challenge, honest limits), working
-  Live Demo and Code links
-- Skills, Experience & training (training labelled as training),
-  Education, Languages, a Certifications gallery with the real
-  certificate images (click a card for the full document), honest About
-- Contact form that saves the message to PostgreSQL
-- WhatsApp button (can be switched off in the dashboard)
-- Dark theme by default, light theme one tap away; EN / FR / DE
-- If the API or database is ever down, the page renders from bundled
-  seed content instead of going blank, and each section is wrapped in
-  an error boundary so one broken record cannot crash the page
+A note on the stack below: it is what this app is built with, not a
+list of my skills. The Skills section of the site lists what I studied
+at OFPPT-ISTA Tinghir (HTML, CSS, JavaScript, React, Node.js, Express,
+PHP, Laravel, Python, MySQL, MongoDB) plus C++.
 
-Admin dashboard at `/admin`:
+## Features
 
-- Sign in with email + password (JWT in an httpOnly cookie, checked
-  on the server for every request, login rate-limited)
-- Overview counts, including unread messages
-- Create / edit / delete Projects, Experience, Skills and
-  Certifications, each with English, French and German fields
-- Skill logos are automatic: type a skill name (TypeScript, Docker,
-  Vue.js…) and its brand logo appears in the editor preview and on
-  the public site. Bundled skills are self-hosted; new names resolve
-  through the simple-icons CDN by slug, with a generic mark and an
-  editor note when no logo exists
-- Profile editing: name, headline, tagline, about, availability,
-  email, phone, WhatsApp toggle, GitHub, LinkedIn, location
-- Site colours (v13): Admin → Profile → "Site colours" offers five
-  curated accent presets — Navy + Amber (default), Deep Green +
-  Emerald, Deep Teal + Cyan, Deep Violet + Lilac, Burgundy + Rose.
-  Picking one previews instantly across the whole site (header,
-  contact panel, footer, admin, logo brackets); Save stores it in
-  the database for every visitor. Presets only, no free colour
-  picker: every preset is contrast-checked (WCAG AA, dark + light)
-  so text can never become unreadable. The choice is cached in the
-  browser and applied before first paint, so there is no colour
-  flash on reload. The favicon stays the amber `</>` mark.
-- Project & certificate images (v13): in the Projects and
-  Certifications editors you can upload an image file (JPG, PNG or
-  WebP) instead of only typing a path/URL. The browser downscales
-  it to at most 1600px and re-encodes it as JPEG before sending;
-  the server re-checks the real file signature and a 1.5 MB cap.
-  The uploaded image replaces the path/URL on the public site
-  (carousel and lightbox included); removing it restores the
-  path/URL. Uploads apply when you press Save, so new records work
-  too. The path/URL field stays as an alternative.
-- Upload profile photo and CV PDFs (English + French). Files are
-  type-checked on the server (real file signature, not just the
-  extension) and size-capped: photo 800 KB, CV 1.5 MB. They are
-  stored in PostgreSQL as data URIs — simple and fine at this size;
-  object storage (S3/Cloudinary) is the migration path if files grow
-- Sidebar dashboard (collapses to a scrollable bar on mobile) with
-  unread-messages badge, clickable overview stat cards, recent
-  messages and quick actions
-- Search/filter in every list, reorder records with ↑/↓ buttons,
-  image thumbnails and previews, empty states, loading skeletons
-- Toast feedback on save/delete/upload, unsaved-changes indicator
-  with a discard confirmation before leaving a form, and inline
-  validation messages (required fields, URLs, slug, email)
-- Messages inbox: search, unread-only filter, read/unread, reply
-  by email, delete
-- Change password
-- Auto-translation: write in one language, press "Translate from
-  English" (per field group, or "Translate all fields" per record)
-  and the other two languages are filled for you. It never saves by
-  itself — filled fields are marked "auto — review", replacing
-  existing text asks first, and you press Save when satisfied.
-  Names and technologies (Sayara, Tinghir, Node.js, …) are protected
-  from translation. Fallback chain: MyMemory (free, no key) is tried
-  first — anonymous use has a small daily quota and quality is
-  decent, not perfect, so always review, especially German. Setting
-  `TRANSLATE_EMAIL` raises the free quota. If MyMemory fails or its
-  quota is exhausted, DeepL automatically takes over when
-  `DEEPL_API_KEY` is set; the admin shows which service translated
-  and whether it was the backup. Set `TRANSLATE_PROVIDER=deepl` to
-  flip the order (DeepL first, MyMemory backup). If both fail, your
-  fields are left unchanged with a clear message.
-  Getting a free DeepL key: create a free account at deepl.com
-  (DeepL API Free plan, no card for the free tier in most regions),
-  copy the Authentication Key from Account → API Keys (free keys end
-  with `:fx`). Put it in `backend/.env` locally as
-  `DEEPL_API_KEY=...` and in Vercel → Settings → Environment
-  Variables in production. Never paste it in chat, never commit it,
-  never put it in `.env.example`.
+Public site
 
-## Design (v2)
+- Trilingual content (EN/FR/DE), dark/light theme, responsive layout
+- Project case studies: problem, what I built, main challenge, limits
+- Certifications gallery with the real certificate images and a lightbox
+- Downloadable CV (English/French; German visitors get the English one)
+- Contact form stored in the database, optional WhatsApp button
+- If the API or database is down, the page renders bundled seed
+  content instead of going blank
 
-Deep navy ink (`#0A1628`) + warm amber identity, dark theme designed
-first (light theme is a clean white/slate version of the same system,
-not a beige wash). Header, contact panel and footer keep the navy
-identity in both themes. Typography is self-hosted via Fontsource —
-Space Grotesk for headings, Inter for body text, JetBrains Mono for
-labels and numbers — so there is no Google Fonts runtime dependency.
-All colours are semantic CSS variables in `src/index.css`, defined
-once per theme; components (public site and admin) only use token
-classes, so one `data-theme` flip repaints everything. Text, muted
-text and accent text meet WCAG AA contrast in both themes. Motion is
-subtle reveal-on-scroll and hover transitions, disabled for
-`prefers-reduced-motion`. Projects are an editorial showcase (Sayara
-featured, Vera/INJAZ alternating) with screenshots in browser frames,
-not three equal cards.
+Admin dashboard (`/admin`)
 
-## Architecture (how to explain it)
+- Sign-in with a JWT in an httpOnly cookie, verified server-side on
+  every request; login is rate-limited
+- CRUD for projects, experience, skills and certifications, with
+  EN/FR/DE fields, search, reordering and image upload
+- Profile editing, including the WhatsApp toggle and five curated
+  colour presets (contrast-checked, no free colour picker)
+- Skill logos resolve automatically from the skill name
+- "Translate from English" fills the French/German fields through
+  MyMemory, with DeepL as a fallback when a key is configured; nothing
+  is saved until I review it and press Save
+- Messages inbox with read/unread state
+- Photo and CV upload, validated by file signature and size on the
+  server
 
-```
-Browser ── React app (Vite build, static files)
-   │
-   ├── GET  /api/content ──────┐
-   ├── POST /api/messages      │
-   └── /admin ── /api/admin/*  │
-                               ▼
-                    Express app (backend/src/app.js)
-                    - validation on every write
-                    - JWT cookie auth for /api/admin/*
-                    - rate limits on login + contact form
-                               │
-                               ▼
-                    PostgreSQL (Neon)
-                    profile, projects, skills, experience,
-                    education, languages, certifications,
-                    messages, admin_users
+## Tech stack
+
+| Layer    | Technology                                           |
+| -------- | ---------------------------------------------------- |
+| Frontend | React 19, Vite, TypeScript, Tailwind CSS 4           |
+| Backend  | Node.js, Express                                     |
+| Database | PostgreSQL (Neon in production)                      |
+| Auth     | JWT (httpOnly cookie), bcrypt password hashing       |
+| Tests    | Vitest, Supertest, pg-mem                            |
+| Hosting  | Vercel (static site + serverless API), Neon Postgres |
+
+## Architecture
+
+One Vercel project serves everything: the built frontend as static
+files, and every `/api/*` request through a serverless function that
+runs the same Express app used in local development.
+
+```mermaid
+flowchart LR
+    visitor[Visitor] --> site[React site<br/>static build]
+    visitor --> api[Express API<br/>/api serverless function]
+    site -->|fetch /api/content| api
+    api --> db[(PostgreSQL<br/>Neon)]
+    admin[Admin dashboard<br/>/admin] -->|JWT cookie| api
 ```
 
-- `shared/content.json` is the single seed source: the database is
-  seeded from it, and the frontend bundles it as fallback content.
-  Seeding is idempotent and never overwrites dashboard edits.
-- `backend/src/app.js` exports `createApp({ db })`. Locally,
-  `backend/src/server.js` runs it on port 4000; on Vercel,
-  `api/index.js` runs the same app as a serverless function. Tests
-  inject an in-memory PostgreSQL (pg-mem), so the exact production
-  SQL is tested without a database server.
-- Translated fields are JSONB objects: `{ "en": "...", "fr": "...",
-  "de": "..." }`. If French or German is left empty in the dashboard,
-  the API fills it from English, so a record can never render blank.
-- Passwords are bcrypt-hashed (cost 12). The session is a JWT in an
-  httpOnly, SameSite=Lax cookie (Secure in production), valid 7 days.
-- Uploads arrive as base64 data URIs in JSON; the server validates
-  the declared type, the real file signature and the size before
-  storing. Client-side checks are only for user experience.
+Content lives in PostgreSQL and is edited from the dashboard.
+`shared/content.json` is the seed: it fills an empty database on first
+request and doubles as the frontend fallback when the API is
+unreachable. Seeding runs inside a transaction with an advisory lock,
+so concurrent cold starts cannot insert the content twice.
 
-## Run it locally
+## Project structure
 
-You need Node.js 20+. Unzip into a **fresh folder outside OneDrive**
-(for example `C:\dev\adnane-portfolio-fullstack`), never over an old
-copy.
+```
+.
+├── api/            Vercel serverless entry point (CommonJS)
+├── backend/
+│   ├── src/        Express app, database, seed, translation, validation
+│   └── tests/      API tests (Vitest + Supertest + pg-mem)
+├── docs/           README screenshot
+├── public/         Images, certificates, CV PDFs, favicons
+├── shared/         content.json — seed data and frontend fallback
+├── src/
+│   ├── components/ Public sections and the admin dashboard
+│   └── lib/        API client, content handling, skill icons, uploads
+├── tests/          Frontend tests
+├── index.html
+├── vercel.json     Install/build commands and /api rewrites
+└── vite.config.ts  Dev server, proxies /api to the backend
+```
 
-Install both packages (frontend and backend each have a
-`package.json` — both commands are required):
+## Local setup
 
-```powershell
+Requirements: Node.js 20 or newer. A PostgreSQL database is optional
+for a first look (see `USE_INMEMORY_DB` below).
+
+Install both packages — frontend and backend have separate
+`node_modules`:
+
+```bash
 npm install
 npm --prefix backend install
 ```
 
-### Option A — quick test, no database
+Create `backend/.env` from `.env.example` and fill in your values
+(see the table below). Then run the two servers in two terminals:
 
-Runs an in-memory PostgreSQL. Everything works (sign-in, dashboard,
-messages), but data resets when the server stops.
-
-Terminal 1 (backend):
-
-```powershell
-$env:USE_INMEMORY_DB="1"
-$env:JWT_SECRET="any-long-random-text-for-local-testing"
-$env:ADMIN_EMAIL="adn.mouloudi@gmail.com"
-$env:ADMIN_PASSWORD="choose-a-test-password"
-npm --prefix backend run dev
+```bash
+npm --prefix backend run dev   # API on http://localhost:4000
+npm run dev                    # site on http://localhost:5173
 ```
 
-Terminal 2 (frontend):
+The Vite dev server proxies `/api` to the backend, so cookies behave
+the same as in production. Open http://localhost:5173 for the site and
+http://localhost:5173/admin for the dashboard. The admin account is
+created from `ADMIN_EMAIL` / `ADMIN_PASSWORD` on the first API
+request; change the password after signing in.
 
-```powershell
-npm run dev
+No database handy? Set `USE_INMEMORY_DB=1` in `backend/.env` to run
+against an in-memory Postgres. Data resets when the backend stops —
+fine for trying the dashboard, not for real content.
+
+On Windows, `START-PORTFOLIO-ADMIN.bat` starts both servers and opens
+the admin page.
+
+## Environment variables
+
+Set in `backend/.env` locally, and in the Vercel project settings in
+production. Never commit real values; `.env.example` holds
+placeholders only.
+
+| Variable             | Required | Purpose                                             |
+| -------------------- | -------- | --------------------------------------------------- |
+| `DATABASE_URL`       | yes      | PostgreSQL connection string (Neon pooled URL)      |
+| `JWT_SECRET`         | yes      | Signs admin session tokens; use a long random value |
+| `ADMIN_EMAIL`        | yes      | First admin account, created on first request       |
+| `ADMIN_PASSWORD`     | yes      | Its initial password; change it after sign-in       |
+| `NODE_ENV`           | prod     | `production` on Vercel (it sets this itself)        |
+| `USE_INMEMORY_DB`    | local    | `1` runs without a database, data resets on stop    |
+| `PORT`               | local    | Backend port, default 4000; never set on Vercel     |
+| `TRANSLATE_EMAIL`    | optional | Higher free MyMemory quota for admin translation    |
+| `DEEPL_API_KEY`      | optional | DeepL fallback for admin translation                |
+| `TRANSLATE_PROVIDER` | optional | Set to `deepl` to make DeepL the primary provider   |
+
+## Scripts
+
+| Command                         | What it does                      |
+| ------------------------------- | --------------------------------- |
+| `npm run dev`                   | Frontend dev server (port 5173)   |
+| `npm run build`                 | Type-check and production build   |
+| `npm run preview`               | Preview the production build      |
+| `npm test`                      | Frontend tests (37)               |
+| `npm run format`                | Format the code with Prettier     |
+| `npm --prefix backend run dev`  | API dev server (port 4000, watch) |
+| `npm --prefix backend test`     | Backend tests (43)                |
+| `npm --prefix backend run seed` | Seed the database from the CLI    |
+
+## Testing
+
+80 tests in total: 37 frontend, 43 backend. Backend tests run the
+real Express app against pg-mem, an in-memory PostgreSQL that executes
+the same SQL as production — they cover auth, admin CRUD, messages,
+uploads, translation fallback and seed de-duplication.
+
+```bash
+npm test
+npm --prefix backend test
 ```
 
-Open http://localhost:5173 — admin is at http://localhost:5173/admin
-with the email/password you set above.
+## Deployment
 
-### Option B — real database (Neon)
+The site runs on Vercel with a Neon Postgres database (Frankfurt
+region). To deploy your own copy:
 
-1. Create a free project at neon.tech (choose a European region,
-   e.g. Frankfurt). Copy the **pooled** connection string
+1. Create a Neon project and copy the **pooled** connection string
    (the host contains `-pooler`).
-2. Copy the example env file and fill in real values:
+2. Import this repository into Vercel. Keep the root directory as
+   `./` and the framework preset as Vite — `vercel.json` already
+   defines the install/build commands and the `/api` rewrites.
+3. Add the environment variables from the table above.
+4. Deploy. The first API request creates the tables, seeds the
+   content and creates the admin account.
 
-```powershell
-Copy-Item backend\.env.example backend\.env
-notepad backend\.env
-```
+Two details in `vercel.json` are load-bearing:
 
-   The file must be named exactly `.env`, not `.env.txt` (turn on
-   "File name extensions" in Explorer if unsure). Real values go
-   only in `backend/.env`; `.env.example` keeps placeholders.
-   Generate `JWT_SECRET` with:
+- The install command uses `--include=dev` for both packages. With
+  `NODE_ENV=production`, npm would otherwise skip the dev
+  dependencies and the build would fail because `tsc` and `vite` are
+  missing.
+- `api/package.json` pins the `api/` folder to CommonJS. The root
+  package is ESM (`"type": "module"`), and the serverless entry point
+  uses `require()`; without the pin the function crashes on load.
 
-```powershell
-node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
-```
+## Security notes
 
-3. Seed the database (creates tables, inserts the correct content,
-   creates your admin account; safe to run again):
+- Passwords are hashed with bcrypt; sessions are JWTs in httpOnly,
+  SameSite cookies, marked Secure in production.
+- Every admin route checks the session on the server; the dashboard
+  UI alone grants nothing.
+- Login and the contact form are rate-limited; input is validated on
+  both client and server.
+- Uploads are checked by file signature and size, not by extension.
+- Secrets live only in environment variables — none in the repo.
 
-```powershell
-npm --prefix backend run seed
-```
+Known limits, by design: no email sending or password reset (messages
+are read in the dashboard), and uploaded files are stored in
+PostgreSQL as data URIs, which is fine at this size. Object storage is
+the migration path if they grow.
 
-4. Start backend and frontend as in Option A (without the `$env:`
-   lines — the backend reads `backend/.env` automatically).
+## Author
 
-## Tests and build
+Adnane Mouloudi — junior full-stack developer, Tinghir, Morocco.
+[GitHub](https://github.com/MrAdnane) ·
+[LinkedIn](https://www.linkedin.com/in/adnane-mouloudi)
 
-```powershell
-npm test                      # frontend tests
-npm --prefix backend test     # API tests (in-memory PostgreSQL)
-npm run build                 # typecheck + production build
-```
-
-## Deploy to Vercel + Neon
-
-1. Push this folder to a new GitHub repository (for example
-   `adnane-portfolio`). Check first that `.env` and `backend/.env`
-   are **not** in the commit — `.gitignore` already excludes them.
-2. In Neon, create the project (European region) and copy the
-   **pooled** connection string.
-3. In Vercel: **Add New → Project**, import the repository.
-   Framework preset: **Vite**. The included `vercel.json` already
-   sets the install command (both packages), build command, output
-   folder and the `/api` + SPA rewrites — do not override them.
-4. In Vercel → Project → Settings → Environment Variables, add
-   exactly these (Production):
-   - `DATABASE_URL` — Neon pooled string
-   - `JWT_SECRET` — long random secret (generate as above; never
-     reuse a secret from another project)
-   - `ADMIN_EMAIL` — your admin sign-in email
-   - `ADMIN_PASSWORD` — a strong password you have not used elsewhere
-   - `NODE_ENV` — `production`
-   Optional, for admin auto-translation: `TRANSLATE_EMAIL` (higher
-   free MyMemory quota), `DEEPL_API_KEY` (automatic DeepL backup
-   when MyMemory fails; keep it secret, server-side only) and
-   `TRANSLATE_PROVIDER=deepl` (DeepL first instead).
-   Do **not** set `PORT` or `VITE_API_URL` — the serverless API does
-   not use them. Changing variables later requires a redeploy.
-5. Deploy. On the first API request the app creates the tables,
-   seeds the correct content and creates your admin account
-   automatically (no manual seed step needed in production).
-6. Verify before sharing the link:
-   - Home page loads with Sayara / Vera / INJAZ and real screenshots
-   - `https://your-domain.vercel.app/api/health` answers `{"ok":true}`
-   - Sign in at `/admin`, check Overview counts
-     (3 projects, 4 experience, 10 certifications)
-   - Send yourself a test message from the contact form and read it
-     in Admin → Messages
-   - Download CV in English and French
-   - Change your admin password in Admin → Password
-7. Then add the portfolio URL to both CVs and to LinkedIn, and
-   replace the old Lovable link everywhere.
-
-## Honest limits
-
-- No email sending: contact messages are stored and read in the
-  dashboard; there is no email notification and no password-reset
-  email. If you forget the admin password, reset it by updating
-  `ADMIN_PASSWORD` does **not** work (the account already exists) —
-  delete the row in `admin_users` in the Neon SQL editor and restart
-  / redeploy so it is recreated from the environment variables.
-- Uploaded photo/CVs live in PostgreSQL as data URIs with size caps
-  (800 KB / 1.5 MB). Right for a portfolio; move to object storage
-  if files or traffic grow.
-- Rate limiting is in-memory per instance — enough for a portfolio,
-  not a substitute for a CDN/WAF at scale.
-- Education and Languages are seeded content without dashboard CRUD
-  (they rarely change); edit `shared/content.json` and reseed a fresh
-  database, or update the rows in the Neon SQL editor.
-- The public page falls back to bundled seed content if the API is
-  down, so visitors always see the portfolio; the contact form and
-  dashboard still need the API and say so honestly when it fails.
+© 2026 Adnane Mouloudi. Personal project; the code is shared for
+reference.

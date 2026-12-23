@@ -1,0 +1,6 @@
+node_modules
+dist
+public
+shared/content.json
+package-lock.json
+backend/package-lock.json

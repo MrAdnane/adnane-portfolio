@@ -1,4 +1,4 @@
-// Wordmark logo (v11), Adnane's choice: his GitHub name set as a
+// Wordmark logo: the GitHub name set as a
 // JSX-style tag, <MrAdnane />. JetBrains Mono, tight tracking,
 // amber brackets and "Mr", bold theme-adaptive "Adnane" — the
 // colours come from the design tokens, so it reads on the fixed

@@ -6,9 +6,20 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { resolveSkillIconSlug, skillIconCdnUrl } from '../lib/skillIcons';
 import {
-  siCplusplus, siCss, siExpress, siGit, siGithub, siHtml5,
-  siJavascript, siLaravel, siMongodb, siMysql, siNodedotjs,
-  siPhp, siPython, siReact,
+  siCplusplus,
+  siCss,
+  siExpress,
+  siGit,
+  siGithub,
+  siHtml5,
+  siJavascript,
+  siLaravel,
+  siMongodb,
+  siMysql,
+  siNodedotjs,
+  siPhp,
+  siPython,
+  siReact,
 } from 'simple-icons';
 
 interface IconProps {
@@ -190,10 +201,9 @@ const SKILL_PATHS: Record<string, ReactNode> = {
   ),
 };
 
-const BUNDLED_BY_LOWER: Record<string, { path: string; color: string }> =
-  Object.fromEntries(
-    Object.entries(BRAND_ICONS).map(([k, v]) => [k.toLowerCase(), v]),
-  );
+const BUNDLED_BY_LOWER: Record<string, { path: string; color: string }> = Object.fromEntries(
+  Object.entries(BRAND_ICONS).map(([k, v]) => [k.toLowerCase(), v])
+);
 
 /**
  * Skill logo, resolved automatically from the skill name:
@@ -202,7 +212,9 @@ const BUNDLED_BY_LOWER: Record<string, { path: string; color: string }> =
  * onIconStatus reports 'ok' | 'missing' for the admin preview note.
  */
 export function SkillIcon({
-  name, className = 'h-[1.375rem] w-[1.375rem]', onIconStatus,
+  name,
+  className = 'h-[1.375rem] w-[1.375rem]',
+  onIconStatus,
 }: {
   name: string;
   className?: string;
@@ -211,7 +223,9 @@ export function SkillIcon({
   const brand = BRAND_ICONS[name] ?? BUNDLED_BY_LOWER[name.trim().toLowerCase()];
   const slug = brand ? null : resolveSkillIconSlug(name);
   const [cdnFailed, setCdnFailed] = useState(false);
-  useEffect(() => { setCdnFailed(false); }, [slug]);
+  useEffect(() => {
+    setCdnFailed(false);
+  }, [slug]);
   if (brand) {
     return (
       <svg
@@ -253,7 +267,9 @@ export function SkillIcon({
   }
   return (
     <svg
-      {...base} className={className} data-skill-icon={name}
+      {...base}
+      className={className}
+      data-skill-icon={name}
       {...(slug ? { 'data-icon-slug': slug, 'data-icon-source': 'fallback' } : {})}
     >
       {SKILL_PATHS[name] ?? <path d="m5 12.5 4.5 4.5L19 7.5" />}
@@ -270,13 +286,20 @@ const ISSUER_INITIALS: Record<string, string> = {
 };
 
 export function IssuerMedallion({
-  issuer, className = 'h-12 w-12',
+  issuer,
+  className = 'h-12 w-12',
 }: {
   issuer: string;
   className?: string;
 }) {
-  const initials = ISSUER_INITIALS[issuer]
-    ?? issuer.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+  const initials =
+    ISSUER_INITIALS[issuer] ??
+    issuer
+      .split(/\s+/)
+      .map((w) => w[0])
+      .join('')
+      .slice(0, 2)
+      .toUpperCase();
   const fontSize = initials.length >= 3 ? 6.2 : initials.length === 2 ? 8 : 10.5;
   return (
     <svg
@@ -288,22 +311,41 @@ export function IssuerMedallion({
     >
       <path
         d="m8.2 16.8-1.7 5.4 3-1.9 2.5 2.2v-5.7M15.8 16.8l1.7 5.4-3-1.9L12 22.5v-5.7"
-        fill="none" stroke="currentColor" strokeWidth="1.4"
-        strokeLinecap="round" strokeLinejoin="round" opacity="0.75"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        opacity="0.75"
       />
       <circle
-        cx="12" cy="10.5" r="8.6"
-        fill="var(--surface-2, transparent)" stroke="currentColor"
-        strokeWidth="1.3" strokeDasharray="2.2 1.8"
+        cx="12"
+        cy="10.5"
+        r="8.6"
+        fill="var(--surface-2, transparent)"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeDasharray="2.2 1.8"
       />
       <circle
-        cx="12" cy="10.5" r="6.9"
-        fill="none" stroke="currentColor" strokeWidth="1.1" opacity="0.8"
+        cx="12"
+        cy="10.5"
+        r="6.9"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.1"
+        opacity="0.8"
       />
       <text
-        x="12" y="10.5" dy="0.36em" textAnchor="middle"
-        fill="currentColor" stroke="none"
-        fontFamily="JetBrains Mono, monospace" fontWeight="700" fontSize={fontSize}
+        x="12"
+        y="10.5"
+        dy="0.36em"
+        textAnchor="middle"
+        fill="currentColor"
+        stroke="none"
+        fontFamily="JetBrains Mono, monospace"
+        fontWeight="700"
+        fontSize={fontSize}
       >
         {initials}
       </text>

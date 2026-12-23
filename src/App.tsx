@@ -12,8 +12,15 @@ import ErrorBoundary from './components/ErrorBoundary';
 import Admin from './components/Admin';
 import Reveal from './components/Reveal';
 import {
-  ArrowRightIcon, ArrowUpIcon, DownloadIcon, GithubIcon,
-  LinkedinIcon, MailIcon, PhoneIcon, PinIcon, SkillIcon,
+  ArrowRightIcon,
+  ArrowUpIcon,
+  DownloadIcon,
+  GithubIcon,
+  LinkedinIcon,
+  MailIcon,
+  PhoneIcon,
+  PinIcon,
+  SkillIcon,
 } from './components/icons';
 
 type Theme = 'dark' | 'light';
@@ -22,7 +29,9 @@ function initialLang(): Lang {
   try {
     const saved = localStorage.getItem('adnane-lang');
     if (isLang(saved)) return saved;
-  } catch { /* defaults below */ }
+  } catch {
+    /* defaults below */
+  }
   return 'en';
 }
 
@@ -30,13 +39,18 @@ function initialTheme(): Theme {
   try {
     const saved = localStorage.getItem('adnane-theme');
     if (saved === 'light' || saved === 'dark') return saved;
-  } catch { /* defaults below */ }
+  } catch {
+    /* defaults below */
+  }
   return 'dark';
 }
 
 // Section header: mono eyebrow with number + rule, display title, intro.
 function SectionHead({
-  num, eyebrow, title, intro,
+  num,
+  eyebrow,
+  title,
+  intro,
 }: {
   num: string;
   eyebrow: string;
@@ -50,8 +64,12 @@ function SectionHead({
         <span className="h-px w-8 shrink-0 bg-accent sm:w-10" aria-hidden="true" />
         <span className="min-w-0 break-words">{eyebrow}</span>
       </p>
-      <h2 className="mt-4 break-words text-[clamp(2rem,9vw,2.5rem)] font-semibold sm:text-5xl">{title}</h2>
-      {intro && <p className="mt-4 max-w-2xl break-words text-lg leading-relaxed text-muted">{intro}</p>}
+      <h2 className="mt-4 break-words text-[clamp(2rem,9vw,2.5rem)] font-semibold sm:text-5xl">
+        {title}
+      </h2>
+      {intro && (
+        <p className="mt-4 max-w-2xl break-words text-lg leading-relaxed text-muted">{intro}</p>
+      )}
     </Reveal>
   );
 }
@@ -109,18 +127,28 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.lang = lang;
-    try { localStorage.setItem('adnane-lang', lang); } catch { /* ignore */ }
+    try {
+      localStorage.setItem('adnane-lang', lang);
+    } catch {
+      /* ignore */
+    }
   }, [lang]);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    try { localStorage.setItem('adnane-theme', theme); } catch { /* ignore */ }
+    try {
+      localStorage.setItem('adnane-theme', theme);
+    } catch {
+      /* ignore */
+    }
   }, [theme]);
 
   // Accent preset from the profile (Admin → Profile). The cached
   // value already painted via index.html; this syncs the database
   // choice and refreshes the cache for the next visit.
-  useEffect(() => { applyAccent(content.profile.accent); }, [content.profile.accent]);
+  useEffect(() => {
+    applyAccent(content.profile.accent);
+  }, [content.profile.accent]);
 
   useEffect(() => {
     let cancelled = false;
@@ -134,22 +162,38 @@ export default function App() {
       .catch(() => {
         // API down: the seed content stays. Never a blank page.
       });
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const p = content.profile;
   const cvHref = apiLive
     ? `/api/cv/${lang === 'fr' ? 'fr' : 'en'}`
-    : lang === 'fr' ? '/cv/CV_Adnane_Mouloudi_FR.pdf' : '/cv/CV_Adnane_Mouloudi_EN.pdf';
+    : lang === 'fr'
+      ? '/cv/CV_Adnane_Mouloudi_FR.pdf'
+      : '/cv/CV_Adnane_Mouloudi_EN.pdf';
   const wa = p.whatsappEnabled ? whatsappLink(p.phone) : '';
 
   const contactRows = [
     { icon: <MailIcon />, label: t.emailLabel, value: p.email, href: `mailto:${p.email}` },
     ...(p.phone
-      ? [{ icon: <PhoneIcon />, label: t.phoneLabel, value: p.phone, href: `tel:${p.phone.replace(/\s/g, '')}` }]
+      ? [
+          {
+            icon: <PhoneIcon />,
+            label: t.phoneLabel,
+            value: p.phone,
+            href: `tel:${p.phone.replace(/\s/g, '')}`,
+          },
+        ]
       : []),
     { icon: <GithubIcon />, label: 'GitHub', value: 'github.com/MrAdnane', href: p.github },
-    { icon: <LinkedinIcon />, label: 'LinkedIn', value: 'linkedin.com/in/adnane-mouloudi', href: p.linkedin },
+    {
+      icon: <LinkedinIcon />,
+      label: 'LinkedIn',
+      value: 'linkedin.com/in/adnane-mouloudi',
+      href: p.linkedin,
+    },
     { icon: <PinIcon />, label: t.locationLabel, value: pick(p.location, lang), href: '' },
   ];
 
@@ -162,8 +206,10 @@ export default function App() {
         {t.skipToContent}
       </a>
       <Header
-        lang={lang} onLangChange={setLang}
-        theme={theme} onThemeChange={setTheme}
+        lang={lang}
+        onLangChange={setLang}
+        theme={theme}
+        onThemeChange={setTheme}
         admin={isAdmin}
       />
 
@@ -173,10 +219,17 @@ export default function App() {
         </ErrorBoundary>
       ) : !isHome ? (
         <main id="main" className="mx-auto max-w-3xl px-4 pb-24 pt-40 text-center">
-          <p className="font-mono text-sm font-semibold uppercase tracking-[0.2em] text-accent-text">404</p>
-          <h1 className="mt-4 break-words text-[clamp(2.25rem,11vw,3rem)] font-semibold">{t.notFoundTitle}</h1>
+          <p className="font-mono text-sm font-semibold uppercase tracking-[0.2em] text-accent-text">
+            404
+          </p>
+          <h1 className="mt-4 break-words text-[clamp(2.25rem,11vw,3rem)] font-semibold">
+            {t.notFoundTitle}
+          </h1>
           <p className="mt-4 text-lg text-muted">{t.notFoundText}</p>
-          <a href="/" className="mt-8 inline-flex min-h-12 items-center gap-2 rounded-full bg-accent px-6 font-semibold text-accent-ink transition-colors duration-200 hover:bg-accent-strong">
+          <a
+            href="/"
+            className="mt-8 inline-flex min-h-12 items-center gap-2 rounded-full bg-accent px-6 font-semibold text-accent-ink transition-colors duration-200 hover:bg-accent-strong"
+          >
             {t.backHome}
             <ArrowRightIcon />
           </a>
@@ -191,7 +244,10 @@ export default function App() {
               <div className="grid min-w-0 grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-8">
                 <div className="min-w-0 max-w-full lg:col-span-7">
                   <p className="flex w-fit max-w-full items-start gap-2.5 rounded-3xl border border-border-strong/70 bg-surface/80 py-2 pl-3.5 pr-4 text-sm font-medium leading-snug text-muted sm:items-center sm:rounded-full sm:py-1.5">
-                    <span className="availability-dot mt-1.5 h-2 w-2 shrink-0 rounded-full bg-emerald-400 sm:mt-0" aria-hidden="true" />
+                    <span
+                      className="availability-dot mt-1.5 h-2 w-2 shrink-0 rounded-full bg-emerald-400 sm:mt-0"
+                      aria-hidden="true"
+                    />
                     <span className="min-w-0 break-words">{pick(p.availability, lang)}</span>
                   </p>
                   <h1 className="mt-6 max-w-full break-words text-[clamp(2.45rem,11.5vw,3.5rem)] font-bold leading-[1.02] sm:text-6xl lg:text-7xl">
@@ -235,7 +291,9 @@ export default function App() {
                       <a
                         key={s.label}
                         href={s.href}
-                        {...(s.href.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}
+                        {...(s.href.startsWith('http')
+                          ? { target: '_blank', rel: 'noreferrer' }
+                          : {})}
                         aria-label={s.label}
                         title={s.label}
                         className="grid h-11 w-11 place-items-center rounded-full border border-border text-muted transition-colors duration-200 hover:border-accent hover:text-accent-text"
@@ -278,7 +336,9 @@ export default function App() {
                     <dt className="break-words font-mono text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-faint sm:text-[0.7rem] sm:tracking-[0.18em]">
                       {label}
                     </dt>
-                    <dd className="mt-1.5 break-words font-display text-base font-semibold leading-snug sm:text-lg">{value}</dd>
+                    <dd className="mt-1.5 break-words font-display text-base font-semibold leading-snug sm:text-lg">
+                      {value}
+                    </dd>
                   </div>
                 ))}
               </dl>
@@ -286,7 +346,12 @@ export default function App() {
           </section>
 
           <section id="projects" className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-24">
-            <SectionHead num="01" eyebrow={t.navProjects} title={t.projectsTitle} intro={t.projectsIntro} />
+            <SectionHead
+              num="01"
+              eyebrow={t.navProjects}
+              title={t.projectsTitle}
+              intro={t.projectsIntro}
+            />
             <ErrorBoundary message={t.sectionError}>
               <div className="mt-6 divide-y divide-border">
                 {content.projects.map((project, i) => (
@@ -300,7 +365,12 @@ export default function App() {
 
           <section id="skills" className="border-y border-border bg-surface/40">
             <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-24">
-              <SectionHead num="02" eyebrow={t.navSkills} title={t.skillsTitle} intro={t.skillsIntro} />
+              <SectionHead
+                num="02"
+                eyebrow={t.navSkills}
+                title={t.skillsTitle}
+                intro={t.skillsIntro}
+              />
               <ErrorBoundary message={t.sectionError}>
                 <div className="mt-14 grid min-w-0 grid-cols-1 gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
                   {content.skills.map((group, i) => (
@@ -313,7 +383,10 @@ export default function App() {
                       </h3>
                       <ul className="mt-2 divide-y divide-border">
                         {group.items.map((item) => (
-                          <li key={item} className="flex min-w-0 items-center gap-3 py-2.5 font-medium">
+                          <li
+                            key={item}
+                            className="flex min-w-0 items-center gap-3 py-2.5 font-medium"
+                          >
                             <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[0.65rem] border border-border bg-surface text-accent-text">
                               <SkillIcon name={item} />
                             </span>
@@ -336,11 +409,19 @@ export default function App() {
           </section>
 
           <section id="experience" className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-24">
-            <SectionHead num="03" eyebrow={t.navExperience} title={t.experienceTitle} intro={t.experienceIntro} />
+            <SectionHead
+              num="03"
+              eyebrow={t.navExperience}
+              title={t.experienceTitle}
+              intro={t.experienceIntro}
+            />
             <ErrorBoundary message={t.sectionError}>
               <ol className="relative mt-14 min-w-0 space-y-0 border-l border-border-strong/70 pl-6 sm:pl-10 lg:ml-2">
                 {content.experience.map((e) => (
-                  <li key={`${e.place}-${pick(e.period, 'en')}`} className="relative min-w-0 pb-10 last:pb-0">
+                  <li
+                    key={`${e.place}-${pick(e.period, 'en')}`}
+                    className="relative min-w-0 pb-10 last:pb-0"
+                  >
                     <span
                       className="absolute -left-6 top-1.5 h-3.5 w-3.5 -translate-x-1/2 rounded-full border-[3px] border-bg bg-accent ring-1 ring-accent sm:-left-10"
                       aria-hidden="true"
@@ -352,14 +433,23 @@ export default function App() {
                         </p>
                         <div className="min-w-0">
                           <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
-                            <h3 className="min-w-0 break-words text-xl font-semibold">{pick(e.title, lang)}</h3>
+                            <h3 className="min-w-0 break-words text-xl font-semibold">
+                              {pick(e.title, lang)}
+                            </h3>
                             <span className="max-w-full break-words rounded-full border border-accent/60 px-2.5 py-0.5 font-mono text-[0.7rem] font-semibold uppercase tracking-wider text-accent-text">
-                              {e.kind === 'training' ? t.kindTraining
-                                : e.kind === 'internship' ? t.kindInternship : t.kindJob}
+                              {e.kind === 'training'
+                                ? t.kindTraining
+                                : e.kind === 'internship'
+                                  ? t.kindInternship
+                                  : t.kindJob}
                             </span>
                           </div>
-                          <p className="mt-1 break-words font-display font-medium text-accent-text">{e.place}</p>
-                          <p className="mt-2 max-w-2xl break-words leading-relaxed text-muted">{pick(e.detail, lang)}</p>
+                          <p className="mt-1 break-words font-display font-medium text-accent-text">
+                            {e.place}
+                          </p>
+                          <p className="mt-2 max-w-2xl break-words leading-relaxed text-muted">
+                            {pick(e.detail, lang)}
+                          </p>
                         </div>
                       </div>
                     </Reveal>
@@ -374,12 +464,18 @@ export default function App() {
                 <ol className="mt-6 divide-y divide-border border-y border-border">
                   {content.education.map((e) => (
                     <li key={pick(e.title, 'en')} className="min-w-0 py-5">
-                      <p className="break-words font-display text-lg font-semibold leading-snug">{pick(e.title, lang)}</p>
+                      <p className="break-words font-display text-lg font-semibold leading-snug">
+                        {pick(e.title, lang)}
+                      </p>
                       <p className="mt-1.5 flex min-w-0 flex-wrap gap-x-3 gap-y-1 font-mono text-sm">
-                        <span className="min-w-0 break-words font-medium text-accent-text">{pick(e.place, lang)}</span>
+                        <span className="min-w-0 break-words font-medium text-accent-text">
+                          {pick(e.place, lang)}
+                        </span>
                         <span className="text-faint">{pick(e.period, lang)}</span>
                       </p>
-                      <p className="mt-2 break-words leading-relaxed text-muted">{pick(e.detail, lang)}</p>
+                      <p className="mt-2 break-words leading-relaxed text-muted">
+                        {pick(e.detail, lang)}
+                      </p>
                     </li>
                   ))}
                 </ol>
@@ -390,8 +486,13 @@ export default function App() {
                   <SubHead>{t.languagesTitle}</SubHead>
                   <ul className="mt-6 divide-y divide-border border-y border-border">
                     {content.languages.map((l) => (
-                      <li key={pick(l.name, 'en')} className="flex min-w-0 items-center justify-between gap-4 py-3.5">
-                        <span className="min-w-0 break-words font-medium">{pick(l.name, lang)}</span>
+                      <li
+                        key={pick(l.name, 'en')}
+                        className="flex min-w-0 items-center justify-between gap-4 py-3.5"
+                      >
+                        <span className="min-w-0 break-words font-medium">
+                          {pick(l.name, lang)}
+                        </span>
                         <span className="shrink-0 rounded-full bg-surface-2 px-3 py-1 font-mono text-xs font-semibold text-accent-text">
                           {pick(l.level, lang)}
                         </span>
@@ -405,7 +506,9 @@ export default function App() {
             <div className="mt-20">
               <Reveal>
                 <SubHead>{t.certificationsTitle}</SubHead>
-                <p className="mt-3 max-w-2xl break-words leading-relaxed text-muted">{t.certificationsIntro}</p>
+                <p className="mt-3 max-w-2xl break-words leading-relaxed text-muted">
+                  {t.certificationsIntro}
+                </p>
               </Reveal>
               <ErrorBoundary message={t.sectionError}>
                 <Certifications certifications={content.certifications} lang={lang} />
@@ -426,7 +529,9 @@ export default function App() {
                   </p>
                 </Reveal>
                 <Reveal className="lg:col-span-7" delay={100}>
-                  <p className="max-w-2xl break-words text-lg leading-relaxed text-muted">{pick(p.about, lang)}</p>
+                  <p className="max-w-2xl break-words text-lg leading-relaxed text-muted">
+                    {pick(p.about, lang)}
+                  </p>
                   <div className="mt-8 flex max-w-full flex-wrap gap-3">
                     <a
                       href="#contact"
@@ -452,15 +557,22 @@ export default function App() {
           <section id="contact" className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-24">
             <Reveal>
               <div className="on-navy relative min-w-0 overflow-hidden rounded-[2rem] border border-border px-5 py-12 shadow-[var(--shadow)] sm:px-10 lg:px-14 lg:py-16">
-                <div className="hero-grid pointer-events-none absolute inset-0 opacity-60" aria-hidden="true" />
+                <div
+                  className="hero-grid pointer-events-none absolute inset-0 opacity-60"
+                  aria-hidden="true"
+                />
                 <div className="relative">
                   <p className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-accent-text sm:tracking-[0.2em]">
                     <span>05</span>
                     <span className="h-px w-8 shrink-0 bg-accent sm:w-10" aria-hidden="true" />
                     <span className="min-w-0 break-words">{t.navContact}</span>
                   </p>
-                  <h2 className="mt-4 break-words text-[clamp(2rem,9vw,2.5rem)] font-semibold sm:text-5xl">{t.contactTitle}</h2>
-                  <p className="mt-4 max-w-2xl break-words text-lg leading-relaxed text-muted">{t.contactText}</p>
+                  <h2 className="mt-4 break-words text-[clamp(2rem,9vw,2.5rem)] font-semibold sm:text-5xl">
+                    {t.contactTitle}
+                  </h2>
+                  <p className="mt-4 max-w-2xl break-words text-lg leading-relaxed text-muted">
+                    {t.contactText}
+                  </p>
 
                   <div className="mt-12 grid min-w-0 grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
                     <ErrorBoundary message={t.sectionError}>
@@ -469,7 +581,10 @@ export default function App() {
                     <div className="min-w-0">
                       <ul className="min-w-0 divide-y divide-border border-y border-border">
                         {contactRows.map((row) => (
-                          <li key={row.label} className="flex min-w-0 items-center gap-3 py-4 sm:gap-4">
+                          <li
+                            key={row.label}
+                            className="flex min-w-0 items-center gap-3 py-4 sm:gap-4"
+                          >
                             <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-border-strong/70 bg-surface text-accent-text">
                               {row.icon}
                             </span>
@@ -480,7 +595,9 @@ export default function App() {
                               {row.href ? (
                                 <a
                                   href={row.href}
-                                  {...(row.href.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}
+                                  {...(row.href.startsWith('http')
+                                    ? { target: '_blank', rel: 'noreferrer' }
+                                    : {})}
                                   className="block break-words font-semibold [overflow-wrap:anywhere] transition-colors duration-200 hover:text-accent-text"
                                 >
                                   {row.value}

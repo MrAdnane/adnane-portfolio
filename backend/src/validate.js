@@ -53,7 +53,10 @@ function i18nList(value, field, errors) {
       errors.push(`${field}.${lang} must be a list of text lines`);
       return null;
     }
-    out[lang] = v.map((x) => x.trim()).filter(Boolean).slice(0, 12);
+    out[lang] = v
+      .map((x) => x.trim())
+      .filter(Boolean)
+      .slice(0, 12);
     if (out[lang].some((x) => x.length > 500)) {
       errors.push(`${field}.${lang} lines are too long (max 500 characters)`);
       return null;
@@ -110,7 +113,10 @@ function stringList(value, field, errors) {
     errors.push(`${field} must be a list of text values`);
     return null;
   }
-  const out = value.map((x) => x.trim()).filter(Boolean).slice(0, 20);
+  const out = value
+    .map((x) => x.trim())
+    .filter(Boolean)
+    .slice(0, 20);
   if (out.some((x) => x.length > 80)) {
     errors.push(`${field} values are too long (max 80 characters)`);
     return null;
@@ -150,7 +156,8 @@ function dataUriFile(value, field, errors, { kinds, maxBytes }) {
   const signatures = {
     'image/jpeg': (b) => b[0] === 0xff && b[1] === 0xd8,
     'image/png': (b) => b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47,
-    'image/webp': (b) => b.toString('ascii', 0, 4) === 'RIFF' && b.toString('ascii', 8, 12) === 'WEBP',
+    'image/webp': (b) =>
+      b.toString('ascii', 0, 4) === 'RIFF' && b.toString('ascii', 8, 12) === 'WEBP',
     'application/pdf': (b) => b.toString('ascii', 0, 4) === '%PDF',
   };
   if (!kinds.includes(mime) || !signatures[mime] || !signatures[mime](bytes)) {
@@ -172,4 +179,17 @@ function accentPreset(value, field, errors) {
   return value;
 }
 
-module.exports = { LANGS, ACCENT_IDS, isPlainObject, i18nText, i18nList, text, url, email, stringList, sortOrder, dataUriFile, accentPreset };
+module.exports = {
+  LANGS,
+  ACCENT_IDS,
+  isPlainObject,
+  i18nText,
+  i18nList,
+  text,
+  url,
+  email,
+  stringList,
+  sortOrder,
+  dataUriFile,
+  accentPreset,
+};

@@ -8,7 +8,9 @@ const { initDatabase } = require('./seed');
 (async () => {
   const db = createDb();
   if (!db) {
-    console.error('Set DATABASE_URL first (see .env.example), or USE_INMEMORY_DB=1 for a throwaway test.');
+    console.error(
+      'Set DATABASE_URL first (see .env.example), or USE_INMEMORY_DB=1 for a throwaway test.'
+    );
     process.exit(1);
   }
   const admin = await initDatabase(db, {

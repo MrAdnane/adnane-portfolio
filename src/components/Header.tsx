@@ -48,7 +48,7 @@ export default function Header({ lang, onLangChange, theme, onThemeChange, admin
           if (entry.isIntersecting) setActive(entry.target.id);
         }
       },
-      { rootMargin: '-35% 0px -55% 0px' },
+      { rootMargin: '-35% 0px -55% 0px' }
     );
     sections.forEach((s) => observer.observe(s));
     return () => observer.disconnect();
@@ -68,7 +68,11 @@ export default function Header({ lang, onLangChange, theme, onThemeChange, admin
   return (
     <header className="on-navy fixed inset-x-0 top-0 z-40 border-b border-border/70 shadow-[0_10px_30px_-18px_rgb(0_0_0/0.6)]">
       <div className="mx-auto flex h-16 min-w-0 max-w-6xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6">
-        <a href="/" className="group flex min-h-11 min-w-0 items-center" aria-label="Adnane Mouloudi — home">
+        <a
+          href="/"
+          className="group flex min-h-11 min-w-0 items-center"
+          aria-label="Adnane Mouloudi — home"
+        >
           <span className="shrink-0 transition-opacity duration-200 group-hover:opacity-85">
             <Logo className="text-[0.92rem] min-[400px]:text-[1.05rem] sm:text-lg" />
           </span>
@@ -104,9 +108,7 @@ export default function Header({ lang, onLangChange, theme, onThemeChange, admin
                 onClick={() => onLangChange(l)}
                 aria-pressed={lang === l}
                 className={`min-h-10 rounded-full px-2 font-mono text-xs font-semibold uppercase tracking-wider transition-colors duration-200 sm:px-3 ${
-                  lang === l
-                    ? 'bg-accent text-accent-ink'
-                    : 'text-muted hover:text-text'
+                  lang === l ? 'bg-accent text-accent-ink' : 'text-muted hover:text-text'
                 }`}
               >
                 {l}

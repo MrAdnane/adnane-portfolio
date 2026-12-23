@@ -10,7 +10,9 @@ export const IMAGE_MAX_BYTES = 1500 * 1024;
 
 /** Scale (w, h) down to fit maxDim on the long side, never upscale. */
 export function fitDimensions(
-  width: number, height: number, maxDim = IMAGE_MAX_DIM,
+  width: number,
+  height: number,
+  maxDim = IMAGE_MAX_DIM
 ): { width: number; height: number } {
   if (width <= maxDim && height <= maxDim) return { width, height };
   const scale = maxDim / Math.max(width, height);
@@ -24,7 +26,10 @@ function loadImage(file: File): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
     const img = new Image();
-    img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      resolve(img);
+    };
     img.onerror = () => {
       URL.revokeObjectURL(url);
       reject(new Error('Could not read that image. Use a JPG, PNG or WebP file.'));

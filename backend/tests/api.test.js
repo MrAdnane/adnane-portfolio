@@ -41,7 +41,9 @@ describe('public content', () => {
     expect(res.body.experience).toHaveLength(4);
     expect(res.body.certifications).toHaveLength(10);
     expect(res.body.certifications[0].name.en).toContain('IBM Full Stack Software Developer');
-    expect(res.body.certifications[0].imageUrl).toBe('/certificates/ibm-full-stack-software-developer.jpg');
+    expect(res.body.certifications[0].imageUrl).toBe(
+      '/certificates/ibm-full-stack-software-developer.jpg'
+    );
     expect(res.body.certifications[2].name.en).toBe('Front End Development Libraries');
     for (const c of res.body.certifications) {
       expect(c.imageUrl).toMatch(/^\/certificates\//);
@@ -66,7 +68,17 @@ describe('public content', () => {
     expect(all).toContain('PHP');
     expect(all).toContain('Laravel');
     expect(all).toContain('MySQL');
-    for (const banned of ['Flask', 'TypeScript', 'PostgreSQL', 'Tailwind CSS', 'Redux', 'Bootstrap', 'AWS', 'PythonAnywhere', 'Stripe']) {
+    for (const banned of [
+      'Flask',
+      'TypeScript',
+      'PostgreSQL',
+      'Tailwind CSS',
+      'Redux',
+      'Bootstrap',
+      'AWS',
+      'PythonAnywhere',
+      'Stripe',
+    ]) {
       expect(all).not.toContain(banned);
     }
   });
@@ -98,7 +110,8 @@ describe('public content', () => {
 describe('contact messages', () => {
   it('saves a valid message', async () => {
     const res = await request(app).post('/api/messages').send({
-      name: 'Test Visitor', email: 'visitor@example.com',
+      name: 'Test Visitor',
+      email: 'visitor@example.com',
       message: 'Hello, I saw your Sayara project and I have a question.',
     });
     expect(res.status).toBe(201);
@@ -106,15 +119,19 @@ describe('contact messages', () => {
 
   it('rejects invalid email and short message', async () => {
     const bad = await request(app).post('/api/messages').send({
-      name: 'X', email: 'not-an-email', message: 'short',
+      name: 'X',
+      email: 'not-an-email',
+      message: 'short',
     });
     expect(bad.status).toBe(400);
   });
 
   it('honeypot submissions are silently dropped', async () => {
     const res = await request(app).post('/api/messages').send({
-      name: 'Bot', email: 'bot@example.com',
-      message: 'Buy followers now please click here', website: 'http://spam.example',
+      name: 'Bot',
+      email: 'bot@example.com',
+      message: 'Buy followers now please click here',
+      website: 'http://spam.example',
     });
     expect(res.status).toBe(201); // bot thinks it worked
   });
@@ -131,7 +148,8 @@ describe('auth', () => {
   });
 
   it('wrong password is rejected, right password signs in with httpOnly cookie', async () => {
-    const wrong = await request(app).post('/api/auth/login')
+    const wrong = await request(app)
+      .post('/api/auth/login')
       .send({ email: ADMIN.email, password: 'wrong-password' });
     expect(wrong.status).toBe(401);
 
@@ -146,7 +164,8 @@ describe('auth', () => {
   });
 
   it('a forged cookie is rejected', async () => {
-    const res = await request(app).get('/api/admin/overview')
+    const res = await request(app)
+      .get('/api/admin/overview')
       .set('Cookie', 'portfolio_admin=forged.token.value');
     expect(res.status).toBe(401);
   });
@@ -162,20 +181,37 @@ describe('admin CRUD', () => {
 
   it('creates, updates and deletes a project', async () => {
     const created = await agent.post('/api/admin/projects').send({
-      slug: 'test-project', name: 'Test Project', image: '/projects/vera.jpg',
-      imageAlt: { en: 'alt' }, title: { en: 'A test' }, problem: { en: 'Problem text' },
-      features: { en: ['One feature'] }, challenge: { en: 'Hard part' },
-      limits: { en: '' }, stack: ['React'], liveUrl: 'https://example.com',
-      codeUrl: 'https://github.com/example/test', sort: 9,
+      slug: 'test-project',
+      name: 'Test Project',
+      image: '/projects/vera.jpg',
+      imageAlt: { en: 'alt' },
+      title: { en: 'A test' },
+      problem: { en: 'Problem text' },
+      features: { en: ['One feature'] },
+      challenge: { en: 'Hard part' },
+      limits: { en: '' },
+      stack: ['React'],
+      liveUrl: 'https://example.com',
+      codeUrl: 'https://github.com/example/test',
+      sort: 9,
     });
     expect(created.status).toBe(201);
     const id = created.body.id;
 
     const updated = await agent.put(`/api/admin/projects/${id}`).send({
-      slug: 'test-project', name: 'Renamed', image: '', imageAlt: { en: '' },
-      title: { en: 'A test' }, problem: { en: 'Problem text' },
-      features: { en: [] }, challenge: { en: 'Hard part' }, limits: { en: '' },
-      stack: [], liveUrl: '', codeUrl: '', sort: 9,
+      slug: 'test-project',
+      name: 'Renamed',
+      image: '',
+      imageAlt: { en: '' },
+      title: { en: 'A test' },
+      problem: { en: 'Problem text' },
+      features: { en: [] },
+      challenge: { en: 'Hard part' },
+      limits: { en: '' },
+      stack: [],
+      liveUrl: '',
+      codeUrl: '',
+      sort: 9,
     });
     expect(updated.status).toBe(200);
 
@@ -193,7 +229,10 @@ describe('admin CRUD', () => {
     expect(invalid.status).toBe(400);
 
     const dupe = await agent.post('/api/admin/projects').send({
-      slug: 'sayara', name: 'Copy', title: { en: 'x' }, problem: { en: 'x' },
+      slug: 'sayara',
+      name: 'Copy',
+      title: { en: 'x' },
+      problem: { en: 'x' },
       challenge: { en: 'x' },
     });
     expect(dupe.status).toBe(409);
@@ -201,30 +240,43 @@ describe('admin CRUD', () => {
 
   it('rejects javascript: URLs', async () => {
     const res = await agent.post('/api/admin/projects').send({
-      slug: 'evil', name: 'Evil', title: { en: 'x' }, problem: { en: 'x' },
-      challenge: { en: 'x' }, liveUrl: 'javascript:alert(1)',
+      slug: 'evil',
+      name: 'Evil',
+      title: { en: 'x' },
+      problem: { en: 'x' },
+      challenge: { en: 'x' },
+      liveUrl: 'javascript:alert(1)',
     });
     expect(res.status).toBe(400);
   });
 
   it('CRUD works for experience, skills and certifications', async () => {
     const exp = await agent.post('/api/admin/experience').send({
-      period: { en: '2027' }, title: { en: 'Junior Developer' },
-      place: 'Example Co', kind: 'job', detail: { en: 'Real job.' }, sort: 0,
+      period: { en: '2027' },
+      title: { en: 'Junior Developer' },
+      place: 'Example Co',
+      kind: 'job',
+      detail: { en: 'Real job.' },
+      sort: 0,
     });
     expect(exp.status).toBe(201);
     await agent.delete(`/api/admin/experience/${exp.body.id}`);
 
     const skill = await agent.post('/api/admin/skills').send({
-      title: { en: 'Extra' }, items: ['Docker'], proof: { en: '' }, sort: 9,
+      title: { en: 'Extra' },
+      items: ['Docker'],
+      proof: { en: '' },
+      sort: 9,
     });
     expect(skill.status).toBe(201);
     await agent.delete(`/api/admin/skills/${skill.body.id}`);
 
     const cert = await agent.post('/api/admin/certifications').send({
       name: { en: 'Example Cert', fr: 'Certificat exemple', de: 'Beispielzertifikat' },
-      issuer: 'Example', date: { en: 'Jan 2027' },
-      imageUrl: '/certificates/responsive-web-design.jpg', sort: 9,
+      issuer: 'Example',
+      date: { en: 'Jan 2027' },
+      imageUrl: '/certificates/responsive-web-design.jpg',
+      sort: 9,
     });
     expect(cert.status).toBe(201);
     const certsAfter = await request(app).get('/api/content');
@@ -232,14 +284,19 @@ describe('admin CRUD', () => {
     expect(added.name.fr).toBe('Certificat exemple');
     expect(added.imageUrl).toBe('/certificates/responsive-web-design.jpg');
     const badCert = await agent.post('/api/admin/certifications').send({
-      name: { en: 'Bad' }, issuer: 'Example', imageUrl: 'javascript:alert(1)',
+      name: { en: 'Bad' },
+      issuer: 'Example',
+      imageUrl: 'javascript:alert(1)',
     });
     expect(badCert.status).toBe(400);
     await agent.delete(`/api/admin/certifications/${cert.body.id}`);
 
     const badKind = await agent.post('/api/admin/experience').send({
-      period: { en: 'x' }, title: { en: 'x' }, place: 'x',
-      kind: 'boss', detail: { en: 'x' },
+      period: { en: 'x' },
+      title: { en: 'x' },
+      place: 'x',
+      kind: 'boss',
+      detail: { en: 'x' },
     });
     expect(badKind.status).toBe(400);
   });
@@ -248,28 +305,43 @@ describe('admin CRUD', () => {
     const content = await request(app).get('/api/content');
     const p = content.body.profile;
     const res = await agent.put('/api/admin/profile').send({
-      name: p.name, headline: p.headline, tagline: p.tagline, about: p.about,
-      availability: p.availability, email: p.email, phone: p.phone,
-      whatsappEnabled: false, location: p.location,
-      github: p.github, linkedin: p.linkedin,
+      name: p.name,
+      headline: p.headline,
+      tagline: p.tagline,
+      about: p.about,
+      availability: p.availability,
+      email: p.email,
+      phone: p.phone,
+      whatsappEnabled: false,
+      location: p.location,
+      github: p.github,
+      linkedin: p.linkedin,
     });
     expect(res.status).toBe(200);
     const after = await request(app).get('/api/content');
     expect(after.body.profile.whatsappEnabled).toBe(false);
     // restore for other tests / final state
     await agent.put('/api/admin/profile').send({
-      name: p.name, headline: p.headline, tagline: p.tagline, about: p.about,
-      availability: p.availability, email: p.email, phone: p.phone,
-      whatsappEnabled: true, location: p.location,
-      github: p.github, linkedin: p.linkedin,
+      name: p.name,
+      headline: p.headline,
+      tagline: p.tagline,
+      about: p.about,
+      availability: p.availability,
+      email: p.email,
+      phone: p.phone,
+      whatsappEnabled: true,
+      location: p.location,
+      github: p.github,
+      linkedin: p.linkedin,
     });
   });
 });
 
 describe('uploads', () => {
-  const tinyPng = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=';
-  const tinyPdf = 'data:application/pdf;base64,' +
-    Buffer.from('%PDF-1.4 test content').toString('base64');
+  const tinyPng =
+    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=';
+  const tinyPdf =
+    'data:application/pdf;base64,' + Buffer.from('%PDF-1.4 test content').toString('base64');
 
   it('accepts a real PNG photo and serves it back', async () => {
     const res = await agent.post('/api/admin/profile/photo').send({ dataUri: tinyPng });
@@ -283,7 +355,9 @@ describe('uploads', () => {
   it('rejects a fake image (wrong signature) and a PDF as photo', async () => {
     const fake = 'data:image/png;base64,' + Buffer.from('not a png at all').toString('base64');
     expect((await agent.post('/api/admin/profile/photo').send({ dataUri: fake })).status).toBe(400);
-    expect((await agent.post('/api/admin/profile/photo').send({ dataUri: tinyPdf })).status).toBe(400);
+    expect((await agent.post('/api/admin/profile/photo').send({ dataUri: tinyPdf })).status).toBe(
+      400
+    );
   });
 
   it('accepts a real PDF CV and serves it as download', async () => {
@@ -318,19 +392,23 @@ describe('messages inbox', () => {
 
 describe('change password', () => {
   it('requires the current password and a long new one', async () => {
-    const wrong = await agent.post('/api/auth/change-password')
+    const wrong = await agent
+      .post('/api/auth/change-password')
       .send({ currentPassword: 'nope', newPassword: 'a-very-long-new-password' });
     expect(wrong.status).toBe(401);
 
-    const short = await agent.post('/api/auth/change-password')
+    const short = await agent
+      .post('/api/auth/change-password')
       .send({ currentPassword: ADMIN.password, newPassword: 'short' });
     expect(short.status).toBe(400);
 
-    const ok = await agent.post('/api/auth/change-password')
+    const ok = await agent
+      .post('/api/auth/change-password')
       .send({ currentPassword: ADMIN.password, newPassword: 'a-very-long-new-password' });
     expect(ok.status).toBe(200);
 
-    const relogin = await request(app).post('/api/auth/login')
+    const relogin = await request(app)
+      .post('/api/auth/login')
       .send({ email: ADMIN.email, password: 'a-very-long-new-password' });
     expect(relogin.status).toBe(200);
   });
@@ -367,7 +445,8 @@ describe('admin auto-translation (mocked provider, no live API)', () => {
     const q = u.searchParams.get('q');
     const target = u.searchParams.get('langpair').split('|')[1];
     return Promise.resolve({
-      ok: true, status: 200,
+      ok: true,
+      status: 200,
       json: async () => ({
         responseStatus: 200,
         responseData: { translatedText: `[${target}] ${q}` },
@@ -394,14 +473,16 @@ describe('admin auto-translation (mocked provider, no live API)', () => {
   });
 
   it('requires sign-in', async () => {
-    const res = await request(tApp).post('/api/admin/translate')
+    const res = await request(tApp)
+      .post('/api/admin/translate')
       .send({ source: 'en', targets: ['fr'], fields: { title: 'Hello' } });
     expect(res.status).toBe(401);
   });
 
   it('translates fields to FR and DE, protecting glossary terms', async () => {
     const res = await tAgent.post('/api/admin/translate').send({
-      source: 'en', targets: ['fr', 'de'],
+      source: 'en',
+      targets: ['fr', 'de'],
       fields: {
         title: 'Sayara runs on Node.js in Tinghir',
         about: 'Adnane Mouloudi studied at OFPPT-ISTA.',
@@ -422,9 +503,11 @@ describe('admin auto-translation (mocked provider, no live API)', () => {
 
   it('chunks long text under the MyMemory query limit', async () => {
     calls = [];
-    const long = ('A complete sentence about building web applications. ').repeat(30);
+    const long = 'A complete sentence about building web applications. '.repeat(30);
     const res = await tAgent.post('/api/admin/translate').send({
-      source: 'en', targets: ['fr'], fields: { about: long },
+      source: 'en',
+      targets: ['fr'],
+      fields: { about: long },
     });
     expect(res.status).toBe(200);
     expect(calls.length).toBeGreaterThan(1);
@@ -435,13 +518,16 @@ describe('admin auto-translation (mocked provider, no live API)', () => {
   });
 
   it('validates languages and field sizes', async () => {
-    const badSource = await tAgent.post('/api/admin/translate')
+    const badSource = await tAgent
+      .post('/api/admin/translate')
       .send({ source: 'es', targets: ['fr'], fields: { a: 'x' } });
     expect(badSource.status).toBe(400);
-    const sameTarget = await tAgent.post('/api/admin/translate')
+    const sameTarget = await tAgent
+      .post('/api/admin/translate')
       .send({ source: 'en', targets: ['en'], fields: { a: 'x' } });
     expect(sameTarget.status).toBe(400);
-    const tooLong = await tAgent.post('/api/admin/translate')
+    const tooLong = await tAgent
+      .post('/api/admin/translate')
       .send({ source: 'en', targets: ['fr'], fields: { a: 'x'.repeat(5001) } });
     expect(tooLong.status).toBe(400);
   });
@@ -462,10 +548,12 @@ describe('admin auto-translation (mocked provider, no live API)', () => {
     const quotaApp = createApp({
       db: { query: (t, p) => pool.query(t, p) },
       jwtSecret: 'test-secret-not-for-production',
-      adminEmail: ADMIN.email, adminPassword: ADMIN.password,
+      adminEmail: ADMIN.email,
+      adminPassword: ADMIN.password,
       isProduction: false,
       translateFetch: async () => ({
-        ok: false, status: 403,
+        ok: false,
+        status: 403,
         json: async () => ({
           responseStatus: 403,
           responseData: { translatedText: 'YOU USED ALL AVAILABLE FREE TRANSLATIONS FOR TODAY' },
@@ -474,7 +562,8 @@ describe('admin auto-translation (mocked provider, no live API)', () => {
     });
     const quotaAgent = request.agent(quotaApp);
     await quotaAgent.post('/api/auth/login').send(ADMIN);
-    const res = await quotaAgent.post('/api/admin/translate')
+    const res = await quotaAgent
+      .post('/api/admin/translate')
       .send({ source: 'en', targets: ['fr', 'de'], fields: { title: 'Hello' } });
     expect(res.status).toBe(429);
     expect(res.body.error).toContain('not changed');
@@ -489,7 +578,8 @@ describe('admin auto-translation (mocked provider, no live API)', () => {
     const deeplApp = createApp({
       db: { query: (t, p) => pool.query(t, p) },
       jwtSecret: 'test-secret-not-for-production',
-      adminEmail: ADMIN.email, adminPassword: ADMIN.password,
+      adminEmail: ADMIN.email,
+      adminPassword: ADMIN.password,
       isProduction: false,
       deeplApiKey: 'test-key:fx',
       translateProvider: 'deepl',
@@ -497,7 +587,8 @@ describe('admin auto-translation (mocked provider, no live API)', () => {
         seen.push({ url: String(url), auth: options.headers.Authorization });
         const body = JSON.parse(options.body);
         return {
-          ok: true, status: 200,
+          ok: true,
+          status: 200,
           json: async () => ({
             translations: [{ text: `[${body.target_lang}] ${body.text[0]}` }],
           }),
@@ -506,7 +597,8 @@ describe('admin auto-translation (mocked provider, no live API)', () => {
     });
     const deeplAgent = request.agent(deeplApp);
     await deeplAgent.post('/api/auth/login').send(ADMIN);
-    const res = await deeplAgent.post('/api/admin/translate')
+    const res = await deeplAgent
+      .post('/api/admin/translate')
       .send({ source: 'en', targets: ['de'], fields: { title: 'Hello from Tinghir' } });
     expect(res.status).toBe(200);
     expect(res.body.provider).toBe('deepl');
@@ -523,7 +615,8 @@ describe('admin auto-translation (mocked provider, no live API)', () => {
     const app = createApp({
       db: { query: (t, p) => pool.query(t, p) },
       jwtSecret: 'test-secret-not-for-production',
-      adminEmail: ADMIN.email, adminPassword: ADMIN.password,
+      adminEmail: ADMIN.email,
+      adminPassword: ADMIN.password,
       isProduction: false,
       ...overrides,
     });
@@ -535,17 +628,22 @@ describe('admin auto-translation (mocked provider, no live API)', () => {
   const deeplOk = (url, options) => {
     const body = JSON.parse(options.body);
     return Promise.resolve({
-      ok: true, status: 200,
-      json: async () => ({ translations: [{ text: `[deepl-${body.target_lang}] ${body.text[0]}` }] }),
+      ok: true,
+      status: 200,
+      json: async () => ({
+        translations: [{ text: `[deepl-${body.target_lang}] ${body.text[0]}` }],
+      }),
     });
   };
-  const myMemoryQuota = () => Promise.resolve({
-    ok: false, status: 403,
-    json: async () => ({
-      responseStatus: 403,
-      responseData: { translatedText: 'YOU USED ALL AVAILABLE FREE TRANSLATIONS FOR TODAY' },
-    }),
-  });
+  const myMemoryQuota = () =>
+    Promise.resolve({
+      ok: false,
+      status: 403,
+      json: async () => ({
+        responseStatus: 403,
+        responseData: { translatedText: 'YOU USED ALL AVAILABLE FREE TRANSLATIONS FOR TODAY' },
+      }),
+    });
 
   it('falls back to DeepL when MyMemory quota is hit', async () => {
     const agent = await fallbackAgent({
@@ -553,7 +651,8 @@ describe('admin auto-translation (mocked provider, no live API)', () => {
       translateFetch: (url, options) =>
         String(url).includes('mymemory') ? myMemoryQuota() : deeplOk(url, options),
     });
-    const res = await agent.post('/api/admin/translate')
+    const res = await agent
+      .post('/api/admin/translate')
       .send({ source: 'en', targets: ['fr', 'de'], fields: { title: 'Hello' } });
     expect(res.status).toBe(200);
     expect(res.body.provider).toBe('deepl');
@@ -566,11 +665,13 @@ describe('admin auto-translation (mocked provider, no live API)', () => {
     const agent = await fallbackAgent({
       deeplApiKey: 'test-key:fx',
       translateProvider: 'deepl',
-      translateFetch: (url) => (String(url).includes('deepl')
-        ? Promise.resolve({ ok: false, status: 456, json: async () => ({}) })
-        : mockMyMemory(url)),
+      translateFetch: (url) =>
+        String(url).includes('deepl')
+          ? Promise.resolve({ ok: false, status: 456, json: async () => ({}) })
+          : mockMyMemory(url),
     });
-    const res = await agent.post('/api/admin/translate')
+    const res = await agent
+      .post('/api/admin/translate')
       .send({ source: 'en', targets: ['de'], fields: { title: 'Hello' } });
     expect(res.status).toBe(200);
     expect(res.body.provider).toBe('mymemory');
@@ -581,11 +682,13 @@ describe('admin auto-translation (mocked provider, no live API)', () => {
   it('both providers failing returns one clear error, no partial result', async () => {
     const agent = await fallbackAgent({
       deeplApiKey: 'test-key:fx',
-      translateFetch: (url) => (String(url).includes('mymemory')
-        ? myMemoryQuota()
-        : Promise.resolve({ ok: false, status: 456, json: async () => ({}) })),
+      translateFetch: (url) =>
+        String(url).includes('mymemory')
+          ? myMemoryQuota()
+          : Promise.resolve({ ok: false, status: 456, json: async () => ({}) }),
     });
-    const res = await agent.post('/api/admin/translate')
+    const res = await agent
+      .post('/api/admin/translate')
       .send({ source: 'en', targets: ['fr'], fields: { title: 'Hello' } });
     expect(res.status).toBe(429);
     expect(res.body.error).toContain('Both translation services failed');
@@ -596,7 +699,8 @@ describe('admin auto-translation (mocked provider, no live API)', () => {
 
 describe('v13 accent preset and image uploads', () => {
   // Minimal files with real signatures (server checks magic bytes).
-  const jpeg = 'data:image/jpeg;base64,' + Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]).toString('base64');
+  const jpeg =
+    'data:image/jpeg;base64,' + Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]).toString('base64');
   const fake = 'data:image/jpeg;base64,' + Buffer.from('not an image').toString('base64');
 
   it('profile accent defaults to navy-amber and saves a preset', async () => {
@@ -613,7 +717,8 @@ describe('v13 accent preset and image uploads', () => {
 
   it('rejects a non-preset accent colour', async () => {
     const before = await request(app).get('/api/content');
-    const res = await agent.put('/api/admin/profile')
+    const res = await agent
+      .put('/api/admin/profile')
       .send({ ...before.body.profile, accent: '#ff0000' });
     expect(res.status).toBe(400);
     expect(res.body.error).toContain('accent');
@@ -626,15 +731,14 @@ describe('v13 accent preset and image uploads', () => {
     expect(project.imagePath).toBe(project.image);
 
     const unauth = await request(app)
-      .post(`/api/admin/projects/${project.id}/image`).send({ dataUri: jpeg });
+      .post(`/api/admin/projects/${project.id}/image`)
+      .send({ dataUri: jpeg });
     expect(unauth.status).toBe(401);
 
-    const bad = await agent.post(`/api/admin/projects/${project.id}/image`)
-      .send({ dataUri: fake });
+    const bad = await agent.post(`/api/admin/projects/${project.id}/image`).send({ dataUri: fake });
     expect(bad.status).toBe(400);
 
-    const up = await agent.post(`/api/admin/projects/${project.id}/image`)
-      .send({ dataUri: jpeg });
+    const up = await agent.post(`/api/admin/projects/${project.id}/image`).send({ dataUri: jpeg });
     expect(up.status).toBe(200);
 
     const during = await request(app).get('/api/content');
@@ -661,7 +765,8 @@ describe('v13 accent preset and image uploads', () => {
   it('certificate image upload overrides URL and removal restores it', async () => {
     const before = await request(app).get('/api/content');
     const cert = before.body.certifications[0];
-    const up = await agent.post(`/api/admin/certifications/${cert.id}/image`)
+    const up = await agent
+      .post(`/api/admin/certifications/${cert.id}/image`)
       .send({ dataUri: jpeg });
     expect(up.status).toBe(200);
     const during = await request(app).get('/api/content');
@@ -673,13 +778,11 @@ describe('v13 accent preset and image uploads', () => {
     expect(served.status).toBe(200);
     await agent.delete(`/api/admin/certifications/${cert.id}/image`);
     const after = await request(app).get('/api/content');
-    expect(after.body.certifications.find((c) => c.id === cert.id).imageUrl)
-      .toBe(cert.imageUrl);
+    expect(after.body.certifications.find((c) => c.id === cert.id).imageUrl).toBe(cert.imageUrl);
   });
 
   it('image upload to a missing record is 404', async () => {
-    const res = await agent.post('/api/admin/projects/99999/image')
-      .send({ dataUri: jpeg });
+    const res = await agent.post('/api/admin/projects/99999/image').send({ dataUri: jpeg });
     expect(res.status).toBe(404);
   });
 });
